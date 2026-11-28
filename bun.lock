@@ -183,7 +183,7 @@
     },
     "packages/auth": {
       "name": "@dunx/auth",
-      "version": "3.10.6",
+      "version": "3.10.7",
       "devDependencies": {
         "@dunx/core": "workspace:*",
         "@dunx/http": "workspace:*",
@@ -204,7 +204,7 @@
     },
     "packages/core": {
       "name": "@dunx/core",
-      "version": "3.10.6",
+      "version": "3.10.7",
       "devDependencies": {
         "@opentelemetry/api": "1.10.0",
         "@opentelemetry/context-async-hooks": "3.1.1",
@@ -219,7 +219,7 @@
     },
     "packages/dashboard": {
       "name": "@dunx/dashboard",
-      "version": "3.10.6",
+      "version": "3.10.7",
       "devDependencies": {
         "@bull-board/api": "9.14.0",
         "@bull-board/bun": "9.14.0",
@@ -245,7 +245,7 @@
     },
     "packages/http": {
       "name": "@dunx/http",
-      "version": "3.10.6",
+      "version": "3.10.7",
       "dependencies": {
         "@arkv/shared": "0.8.0",
       },
@@ -273,7 +273,7 @@
     },
     "packages/infra": {
       "name": "@dunx/infra",
-      "version": "3.10.6",
+      "version": "3.10.7",
       "bin": {
         "dunx-email": "dist/email/cli.js",
       },
@@ -322,7 +322,7 @@
     },
     "packages/openapi": {
       "name": "@dunx/openapi",
-      "version": "3.10.6",
+      "version": "3.10.7",
       "bin": {
         "dunx-openapi": "dist/cli.js",
       },
@@ -351,7 +351,7 @@
     },
     "packages/testing": {
       "name": "@dunx/testing",
-      "version": "3.10.6",
+      "version": "3.10.7",
       "devDependencies": {
         "@dunx/core": "workspace:*",
         "@dunx/http": "workspace:*",
@@ -367,7 +367,7 @@
     },
     "packages/transform": {
       "name": "@dunx/transform",
-      "version": "3.10.6",
+      "version": "3.10.7",
       "dependencies": {
         "oxc-parser": "0.160.0",
       },
@@ -382,7 +382,7 @@
     },
     "tools/create-app": {
       "name": "@dunx/create-app",
-      "version": "3.10.6",
+      "version": "3.10.7",
       "bin": {
         "create-dunx-app": "dist/cli.js",
       },
@@ -395,7 +395,7 @@
     },
     "tools/mcp": {
       "name": "@dunx/mcp",
-      "version": "3.10.6",
+      "version": "3.10.7",
       "bin": {
         "dunx-mcp": "dist/cli.js",
       },

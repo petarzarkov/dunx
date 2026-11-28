@@ -4,6 +4,37 @@ Every release, newest first. Written by `bun run version` from the commits in th
 release range. Every @dunx package shares one version and ships together, so a
 release covers all of them.
 
+## 3.10.7 - 2026-11-28
+
+Cache key listing and prefix deletion, Bun 1.4.5, latest dependencies
+
+Cache.keys(pattern) lists keys by Redis MATCH glob and Cache.delByPrefix(prefix)
+removes every key under a literal prefix, both inside the module prefix.
+RedisCacheStore pages with SCAN and drops each page with one UNLINK, never KEYS;
+MemoryCacheStore matches the same rules without a RegExp. Bun 1.4.5 and every
+dependency at its latest, with OpenTelemetry on @opentelemetry/sdk-trace 3.
+
+### Features
+
+- **cache**: list keys by pattern and delete by prefix ([`27b0174`](https://github.com/petarzarkov/dunx/commit/27b01742721acb791e03ab059919d0b563e8bde3))
+
+### Fixes
+
+- **docs**: never show a chunk loaded for a previous key ([`0ffed02`](https://github.com/petarzarkov/dunx/commit/0ffed02ed2da61c6ae61be10b74d0c02945b4dab))
+- **cache**: Redis-exact matching, distinct tiered counts, no L1 refill ([`f41ed5f`](https://github.com/petarzarkov/dunx/commit/f41ed5fc61dd94d13b6259788ca7e1a8262ff029))
+
+### Documentation
+
+- **metrics**: list all five recorded cache operations ([`f8c6703`](https://github.com/petarzarkov/dunx/commit/f8c670344278dca1a052d07852e636137f6eb117))
+- re-measure the Bun SQL binding issues on 1.4.5 ([`b8202e5`](https://github.com/petarzarkov/dunx/commit/b8202e5be149abb243a1a18283b7748376f27d61))
+- remove the live demo and Firecracker references ([`f10a94a`](https://github.com/petarzarkov/dunx/commit/f10a94a9ebca875b186b0699900d5962de897ab7))
+
+### Other changes
+
+- **deps**: move to @opentelemetry/sdk-trace 3 ([`7936874`](https://github.com/petarzarkov/dunx/commit/7936874a2f9014488754dc300dd31dbed65fe1b7))
+- **deps**: bun update --latest across every workspace ([`4eef9e9`](https://github.com/petarzarkov/dunx/commit/4eef9e9e10e566aeeca96b85f2325b53a1d0ea9d))
+- **deps**: Bun 1.4.5 and every same-major update ([`06972a0`](https://github.com/petarzarkov/dunx/commit/06972a0cc92661762d8d951732c3b06be52a1d50))
+
 ## 3.10.6 - 2026-10-30
 
 Circuit breaker and bulkhead in ResiliencePolicy, Bun 1.4.4
