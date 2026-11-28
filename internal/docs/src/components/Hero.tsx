@@ -83,7 +83,7 @@ export const Hero = (): React.JSX.Element => {
     <Box component="section" className="hero">
       <div className="hero-glow" aria-hidden="true" />
       <Container size="lg">
-        <Grid gutter={{ base: 'xl', md: 48 }} align="center">
+        <Grid gap={{ base: 'xl', md: 48 }} align="center">
           <Grid.Col span={{ base: 12, md: 6 }}>
             <Stack gap="lg">
               <Group gap={6}>

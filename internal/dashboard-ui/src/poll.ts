@@ -65,6 +65,9 @@ export const usePoll = <T>(
       }
     };
 
+    // A new generation starts loading before its first fetch resolves; the
+    // interval re-runs inside `run` and does not flip it back on.
+    // oxlint-disable-next-line react/set-state-in-effect
     setLoading(true);
     void run();
 

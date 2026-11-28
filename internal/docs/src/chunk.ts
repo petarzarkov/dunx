@@ -25,15 +25,20 @@ export const useChunk = <T>(
   key: string,
   peek?: () => T | undefined,
 ): T | undefined => {
-  const [value, setValue] = useState<T | undefined>(() => peek?.());
+  // Each value carries the key it loaded for. A result for an earlier key is never
+  // shown, including one queued before that key's effect was cleaned up, which a
+  // concurrent render can leave a window for.
+  const [loaded, setLoaded] = useState<{
+    readonly key: string;
+    readonly value: T | undefined;
+  }>(() => ({ key, value: peek?.() }));
 
   useEffect(() => {
     let current = true;
-    setValue(peek?.());
     void load().then((next) => {
       // A seeded value is never dropped for the `undefined` a missing chunk
       // resolves to.
-      if (current && next !== undefined) setValue(next);
+      if (current && next !== undefined) setLoaded({ key, value: next });
     });
     return () => {
       current = false;
@@ -44,5 +49,5 @@ export const useChunk = <T>(
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  return value;
+  return loaded.key === key ? loaded.value : peek?.();
 };

@@ -1,4 +1,5 @@
 import { AppError } from '@dunx/core';
+import { escapePattern } from './pattern.js';
 
 /**
  * What a cache tier does: read a value, write one with a lifetime, drop one.
@@ -32,4 +33,33 @@ export abstract class CacheStore {
 
   /** Whether a live entry was removed. */
   abstract del(key: string): Promise<boolean>;
+
+  /**
+   * Live keys matching a Redis `MATCH` glob: `*`, `?`, `[a-z]`, and `\` to make
+   * the next character literal. Order is unspecified and a key appears once.
+   *
+   * Not abstract, so a store written before this existed still compiles; one that
+   * does not override it throws on the call rather than answering empty.
+   */
+  keys(_pattern: string): Promise<string[]> {
+    return Promise.reject(
+      new AppError(
+        `${this.constructor.name} does not implement keys(), so it cannot ` +
+          'list or delete by prefix. Override keys() on the store.',
+      ),
+    );
+  }
+
+  /**
+   * Removes every key that starts with `prefix`, taken literally: a `*` in it is
+   * a `*`, not a wildcard. Resolves the number removed.
+   *
+   * The default lists through {@link keys} and deletes one key at a time; a store
+   * with a batched delete overrides it.
+   */
+  async delByPrefix(prefix: string): Promise<number> {
+    const found = await this.keys(`${escapePattern(prefix)}*`);
+    const removed = await Promise.all(found.map((key) => this.del(key)));
+    return removed.filter(Boolean).length;
+  }
 }

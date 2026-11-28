@@ -33,12 +33,48 @@ export class AppModule {}
 | `set(key, value, ttl?)` | nothing; `ttl` falls back to the module's         |
 | `del(key)`              | whether a live entry was removed                  |
 | `wrap(key, load, ttl?)` | the cached value, or `load()` stored and returned |
+| `keys(pattern)`         | the keys matching a Redis glob, prefix stripped   |
+| `delByPrefix(prefix)`   | how many keys starting with `prefix` were removed |
 
 Every lifetime is in milliseconds. `prefix` is prepended to every key with a `:`,
 so two apps can share one Redis without reading each other's entries.
 
 `undefined` is a miss, and a `load()` returning `undefined` is not stored: the
 next `wrap` runs it again.
+
+## Listing and bulk deletion
+
+`keys` takes a Redis `MATCH` glob: `*` is any run of characters, `:` included,
+`?` is one character, `[a-z]` is a class, and `\` makes the next character
+literal. `MemoryCacheStore` applies the same rules, so both stores answer a
+pattern the same way. The module `prefix` is matched literally and stripped from
+the result.
+
+```ts
+await cache.keys('sys:menu:menus:tenant-001:*');
+const removed = await cache.delByPrefix('sys:menu:menus:tenant-001:');
+```
+
+`delByPrefix` takes its argument literally: `'a*'` removes keys starting with
+`a*`, not every key starting with `a`. Build a pattern from user input with
+`escapePattern` for the same reason.
+
+`RedisCacheStore` never sends `KEYS`, which blocks the server for the whole
+keyspace. It pages with `SCAN ... COUNT 500` and removes each page with one
+`UNLINK`, so no command carries more than one page of keys. A key written while
+the scan runs may or may not be included.
+
+`delByPrefix('')` clears the cache's own namespace. With no module `prefix` it
+would match every key in the store, so it is refused.
+
+`TieredCacheStore` lists the union of both tiers and removes from both,
+resolving the number of distinct keys removed. L1 is not a subset of L2, so with
+both tiers on it lists both first, one extra `SCAN` pass.
+
+A `set` still writing L2 when a `del` or `delByPrefix` lands does not then write
+L1, so the delete is the final state in both tiers. A `CacheStore` written before these
+existed still compiles: `keys` throws until it is overridden, and `delByPrefix`
+defaults to `keys` then `del` per key.
 
 ## Single flight
 

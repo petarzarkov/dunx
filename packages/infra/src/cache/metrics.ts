@@ -5,6 +5,8 @@ export const CacheOperation = Object.freeze({
   GET: 'get',
   SET: 'set',
   DEL: 'del',
+  KEYS: 'keys',
+  DEL_PREFIX: 'delByPrefix',
 } as const);
 export type CacheOperation =
   (typeof CacheOperation)[keyof typeof CacheOperation];
@@ -15,9 +17,9 @@ export const CacheOutcome = Object.freeze({
   HIT: 'hit',
   /** A `get` that answered `undefined`, whether absent or expired. */
   MISS: 'miss',
-  /** A `set` or a `del` that returned. Neither a hit nor a miss. */
+  /** Any operation but a `get`, having returned. Neither a hit nor a miss. */
   OK: 'ok',
-  /** Any of the three, having rejected or thrown. */
+  /** Any operation, having rejected or thrown. */
   ERROR: 'error',
 } as const);
 export type CacheOutcome = (typeof CacheOutcome)[keyof typeof CacheOutcome];
@@ -64,6 +66,8 @@ const ORDER: readonly CacheOperation[] = [
   CacheOperation.GET,
   CacheOperation.SET,
   CacheOperation.DEL,
+  CacheOperation.KEYS,
+  CacheOperation.DEL_PREFIX,
 ];
 
 /**
@@ -79,8 +83,8 @@ const ORDER: readonly CacheOperation[] = [
  * no `redact()` that could be written for it. The same reasoning `RedisMetrics`
  * gives.
  *
- * Three operations and no caller-chosen label, so there is nothing to cap: the
- * series count is three.
+ * Five operations and no caller-chosen label, so there is nothing to cap: the
+ * series count is five.
  *
  * Bound only when `metrics: true`.
  */
@@ -175,50 +179,51 @@ export class MeteredCacheStore extends CacheStore {
     super();
   }
 
-  async get<V = unknown>(key: string): Promise<V | undefined> {
-    const started = Bun.nanoseconds();
-    try {
-      const value = await this.inner.get<V>(key);
-      this.metrics.observe(
-        CacheOperation.GET,
-        Bun.nanoseconds() - started,
-        value === undefined ? CacheOutcome.MISS : CacheOutcome.HIT,
-      );
-      return value;
-    } catch (error) {
-      this.metrics.observe(
-        CacheOperation.GET,
-        Bun.nanoseconds() - started,
-        CacheOutcome.ERROR,
-      );
-      throw error;
-    }
+  get<V = unknown>(key: string): Promise<V | undefined> {
+    return this.#time(
+      CacheOperation.GET,
+      () => this.inner.get<V>(key),
+      (value) => (value === undefined ? CacheOutcome.MISS : CacheOutcome.HIT),
+    );
   }
 
-  async set<V>(key: string, value: V, ttl: number): Promise<void> {
-    const started = Bun.nanoseconds();
-    try {
-      await this.inner.set(key, value, ttl);
-      this.metrics.observe(CacheOperation.SET, Bun.nanoseconds() - started);
-    } catch (error) {
-      this.metrics.observe(
-        CacheOperation.SET,
-        Bun.nanoseconds() - started,
-        CacheOutcome.ERROR,
-      );
-      throw error;
-    }
+  set<V>(key: string, value: V, ttl: number): Promise<void> {
+    return this.#time(CacheOperation.SET, () =>
+      this.inner.set(key, value, ttl),
+    );
   }
 
-  async del(key: string): Promise<boolean> {
+  del(key: string): Promise<boolean> {
+    return this.#time(CacheOperation.DEL, () => this.inner.del(key));
+  }
+
+  override keys(pattern: string): Promise<string[]> {
+    return this.#time(CacheOperation.KEYS, () => this.inner.keys(pattern));
+  }
+
+  override delByPrefix(prefix: string): Promise<number> {
+    return this.#time(CacheOperation.DEL_PREFIX, () =>
+      this.inner.delByPrefix(prefix),
+    );
+  }
+
+  async #time<T>(
+    operation: CacheOperation,
+    run: () => Promise<T>,
+    outcome: (result: T) => CacheOutcome = () => CacheOutcome.OK,
+  ): Promise<T> {
     const started = Bun.nanoseconds();
     try {
-      const removed = await this.inner.del(key);
-      this.metrics.observe(CacheOperation.DEL, Bun.nanoseconds() - started);
-      return removed;
+      const result = await run();
+      this.metrics.observe(
+        operation,
+        Bun.nanoseconds() - started,
+        outcome(result),
+      );
+      return result;
     } catch (error) {
       this.metrics.observe(
-        CacheOperation.DEL,
+        operation,
         Bun.nanoseconds() - started,
         CacheOutcome.ERROR,
       );

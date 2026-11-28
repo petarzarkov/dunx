@@ -31,22 +31,15 @@ const chartHeight = (count: number): number => Math.max(140, count * 34);
 /**
  * Horizontal, because subject labels are long and a rotated axis is unreadable.
  *
- * `orientation="vertical"` puts the category axis on Y, and two props exist to
- * survive that. Mantine names its Y axes `left` and `right`, while recharts
- * defaults every consumer of an axis to id `0` - so anything reading the Y axis
- * by default reads an axis that is not there and gets an implicit numeric one
- * instead:
+ * `gridAxis="y"` draws the grid off the X value axis: lines perpendicular to
+ * horizontal bars are what lets a length be read against the scale.
  *
- * - `tooltipProps.axisId` - without it every hover resolved to index 0, so the
- *   tooltip named the top bar wherever the pointer was and the cursor rectangle
- *   covered the whole plot instead of one row.
- * - `gridAxis="y"` - draws the grid off the X value axis, which has no id
- *   mismatch. It is also the right grid for horizontal bars: lines perpendicular
- *   to the bars are what lets a length be read against the scale. The Mantine
- *   default, `"x"`, asks for horizontal lines off that same missing Y axis and
- *   spaced them against nothing.
+ * No `tooltipProps.axisId`. Mantine 8 named its Y axis `left` while recharts
+ * reads axis `0` by default, so the tooltip needed `axisId: 'left'` to resolve
+ * the hovered row. Mantine 9 leaves the axis on recharts' default id, and the
+ * same prop now names an axis that is not there.
  *
- * `charts.test.tsx` pins both.
+ * `charts.test.tsx` pins the hovered row and the cursor.
  */
 const Bars = ({
   data,
@@ -65,7 +58,6 @@ const Bars = ({
     withTooltip
     tickLine="none"
     barProps={{ radius: [0, 3, 3, 0] }}
-    tooltipProps={{ axisId: 'left' }}
     series={[{ name: 'value', label: unit }]}
     valueFormatter={(value) => integer(value)}
     yAxisProps={{ width: 150, tick: { fontSize: 11 } }}

@@ -1,7 +1,7 @@
 import { inject, RequestContext, type ModuleRef } from '@dunx/core';
 import { OtelModule } from '@dunx/core/otel';
 import { trace } from '@opentelemetry/api';
-import type { ReadableSpan } from '@opentelemetry/sdk-trace-node';
+import type { ReadableSpan } from '@opentelemetry/sdk-trace';
 import { defaultRedisUrl } from '../redis/options.js';
 import { JobHandler } from './decorators.js';
 import { QueueModule } from './module.js';

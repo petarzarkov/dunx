@@ -13,7 +13,7 @@ import {
 } from '@dunx/core';
 import { OtelModule, OtelTracer } from '@dunx/core/otel';
 import { SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
-import type { ReadableSpan } from '@opentelemetry/sdk-trace-node';
+import type { ReadableSpan } from '@opentelemetry/sdk-trace';
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import {
   Connection,

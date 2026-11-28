@@ -54,7 +54,7 @@ silently if either side changes. All three are still live on 1.4.0.
 **Two of the three are the gate; the third is not.** Transaction control on a pooled
 connection has a workaround the adapter already uses, `sql.reserve()`, so it costs a
 few lines rather than blocking. The array binding (#41242) and the JSON cast
-(#40942) have none, and both are filed and open. Those two closing is what turns the
+(#40942) have none. The array half is fixed in 1.4.4; the JSON cast is open. Those two closing is what turns the
 adapter into `executeSql` plus `listen`, which is small enough to own.
 
 The second cost does not expire: pg-boss has its own job model, and
@@ -137,7 +137,9 @@ The suggested order, if any of it proceeds:
 bound to a `::json` cast arrives as a JSON string scalar, so
 `json_to_recordset($1::json)` fails against a document a `pg`-shaped library already
 stringified. `node-postgres` answers `array` for `json_typeof` on the same statement,
-which is in the report. Open, and re-measured on 2026-09-03.
+which is in the report. Closed as a duplicate of
+[oven-sh/bun#28819](https://github.com/oven-sh/bun/issues/28819), which is open with
+its fix #40944 unmerged. Still reproduces on 1.4.5 against Postgres 16.15.
 
 **The array half is closed upstream and still fails here, so it is filed afresh as
 [oven-sh/bun#41242](https://github.com/oven-sh/bun/issues/41242).** All four of #16840, #17798, #18775 and #22165 are closed as
@@ -157,4 +159,5 @@ layer into `executeSql` plus `listen`, which is the size worth owning.
 **Bun 1.4.4 closes the array half** (oven-sh/bun#45304 fixes #41242): a raw array
 binds under `$1::text[]` and `$1::int[]`, which is the form pg-boss writes. #40942 is
 listed there as "not changed" and still reproduces, so one of the two gaps remains.
-The pg-boss shim is not re-measured against 1.4.4 yet.
+Re-measured on 1.4.5 against Postgres 16.15: both raw array forms bind, so the
+array half of the shim is no longer needed. The JSON half still is.

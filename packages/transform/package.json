@@ -53,7 +53,7 @@
     "typecheck": "bun check"
   },
   "dependencies": {
-    "oxc-parser": "0.142.0"
+    "oxc-parser": "0.160.0"
   },
   "peerDependencies": {
     "@types/bun": ">=1.4.3",

@@ -81,6 +81,7 @@
     "valid-typeof": "error",
     "no-array-constructor": "error",
     "no-unused-expressions": "error",
+    "typescript/no-meaningless-void-operator": "off",
     "no-empty-function": "error",
     "typescript/ban-ts-comment": "error",
     "typescript/no-duplicate-enum-values": "error",

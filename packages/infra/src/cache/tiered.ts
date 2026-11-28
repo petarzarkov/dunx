@@ -1,4 +1,5 @@
 import { AppError } from '@dunx/core';
+import { escapePattern } from './pattern.js';
 import { CacheStore } from './store.js';
 
 export interface CacheLayerOptions {
@@ -47,6 +48,13 @@ export class TieredCacheStore extends CacheStore {
   /** How many L2 reads are in flight per key, and which were invalidated. */
   readonly #promoting = new Map<string, number>();
   readonly #superseded = new Set<string>();
+  /**
+   * The latest `set` in flight per key. A `del`, a `delByPrefix` or a newer `set`
+   * replaces or removes the token, and the write holding the old one skips L1:
+   * otherwise a delete landing during the L2 write would clear L1 only for the
+   * write to fill it again.
+   */
+  readonly #writing = new Map<string, symbol>();
 
   constructor(
     private readonly l1: CacheStore,
@@ -113,20 +121,68 @@ export class TieredCacheStore extends CacheStore {
 
   async set<V>(key: string, value: V, ttl: number): Promise<void> {
     this.#supersede(key);
-    if (this.#remoteEnabled) {
-      await this.l2.set(key, value, this.#remoteTtl ?? ttl);
-    }
-    if (this.#localEnabled) {
-      await this.l1.set(key, value, this.#localTtl ?? ttl);
+    const token = Symbol(key);
+    this.#writing.set(key, token);
+    try {
+      if (this.#remoteEnabled) {
+        await this.l2.set(key, value, this.#remoteTtl ?? ttl);
+      }
+      if (this.#localEnabled && this.#writing.get(key) === token) {
+        await this.l1.set(key, value, this.#localTtl ?? ttl);
+      }
+    } finally {
+      if (this.#writing.get(key) === token) this.#writing.delete(key);
     }
   }
 
   async del(key: string): Promise<boolean> {
     this.#supersede(key);
+    this.#writing.delete(key);
     const [near, far] = await Promise.all([
       this.#localEnabled ? this.l1.del(key) : Promise.resolve(false),
       this.#remoteEnabled ? this.l2.del(key) : Promise.resolve(false),
     ]);
     return near || far;
+  }
+
+  /** The union of both tiers, each key once. */
+  override async keys(pattern: string): Promise<string[]> {
+    const [near, far] = await Promise.all([
+      this.#localEnabled ? this.l1.keys(pattern) : Promise.resolve([]),
+      this.#remoteEnabled ? this.l2.keys(pattern) : Promise.resolve([]),
+    ]);
+    return [...new Set([...near, ...far])];
+  }
+
+  /**
+   * Both tiers, resolving the number of distinct keys removed: L2's count, plus
+   * the L1 keys L2 did not hold. L1 is not a subset of L2 - a longer local ttl
+   * outlives the remote copy, and another process writes L2 alone - so with both
+   * tiers on, this lists both first. That is one extra L2 `SCAN` pass, which an
+   * invalidation can afford and a count that is wrong cannot.
+   */
+  override async delByPrefix(prefix: string): Promise<number> {
+    for (const key of this.#promoting.keys()) {
+      if (key.startsWith(prefix)) this.#superseded.add(key);
+    }
+    for (const key of this.#writing.keys()) {
+      if (key.startsWith(prefix)) this.#writing.delete(key);
+    }
+    if (!this.#remoteEnabled) {
+      return this.#localEnabled ? this.l1.delByPrefix(prefix) : 0;
+    }
+    if (!this.#localEnabled) return this.l2.delByPrefix(prefix);
+
+    const pattern = `${escapePattern(prefix)}*`;
+    const [near, held] = await Promise.all([
+      this.l1.keys(pattern),
+      this.l2.keys(pattern),
+    ]);
+    const [, far] = await Promise.all([
+      this.l1.delByPrefix(prefix),
+      this.l2.delByPrefix(prefix),
+    ]);
+    const remote = new Set(held);
+    return far + near.filter((key) => !remote.has(key)).length;
   }
 }

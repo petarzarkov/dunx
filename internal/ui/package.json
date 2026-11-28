@@ -28,11 +28,11 @@
     "typecheck": "bun check"
   },
   "dependencies": {
-    "@mantine/core": "8.3.18",
-    "react": "19.2.8"
+    "@mantine/core": "9.8.2",
+    "react": "19.3.1"
   },
   "devDependencies": {
     "@dunx/http": "workspace:*",
-    "@types/react": "19.2.18"
+    "@types/react": "19.3.3"
   }
 }

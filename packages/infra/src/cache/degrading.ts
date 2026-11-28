@@ -60,52 +60,47 @@ export class DegradingCacheStore extends CacheStore {
   }
 
   /** One real read down the same path. A miss is a reachable backend. */
-  async probe(): Promise<boolean> {
-    try {
+  probe(): Promise<boolean> {
+    return this.#attempt(async () => {
       await this.#probeStore.get(this.#probeKey);
-      this.#recovered();
       return true;
-    } catch (error) {
-      if (!this.#degradable(error)) throw error;
-      this.#degrade(error);
-      return false;
-    }
+    }, false);
   }
 
-  async get<V = unknown>(key: string): Promise<V | undefined> {
-    try {
-      const value = await this.inner.get<V>(key);
-      this.#recovered();
-      return value;
-    } catch (error) {
-      if (!this.#degradable(error)) throw error;
-      this.#degrade(error);
-      return undefined;
-    }
+  get<V = unknown>(key: string): Promise<V | undefined> {
+    return this.#attempt(() => this.inner.get<V>(key), undefined);
   }
 
   /** Dropped rather than queued: a deferred write would report a value the
    * cache never stored. */
-  async set<V>(key: string, value: V, ttl: number): Promise<void> {
-    try {
-      await this.inner.set(key, value, ttl);
-      this.#recovered();
-    } catch (error) {
-      if (!this.#degradable(error)) throw error;
-      this.#degrade(error);
-    }
+  set<V>(key: string, value: V, ttl: number): Promise<void> {
+    return this.#attempt(() => this.inner.set(key, value, ttl), undefined);
   }
 
   /** `false`, the same answer as a key that was not there. */
-  async del(key: string): Promise<boolean> {
+  del(key: string): Promise<boolean> {
+    return this.#attempt(() => this.inner.del(key), false);
+  }
+
+  /** Empty, the same answer as a keyspace with nothing matching. */
+  override keys(pattern: string): Promise<string[]> {
+    return this.#attempt(() => this.inner.keys(pattern), []);
+  }
+
+  /** `0`. The entries are still there and expire on their own lifetimes. */
+  override delByPrefix(prefix: string): Promise<number> {
+    return this.#attempt(() => this.inner.delByPrefix(prefix), 0);
+  }
+
+  async #attempt<T>(run: () => Promise<T>, fallback: T): Promise<T> {
     try {
-      const dropped = await this.inner.del(key);
+      const result = await run();
       this.#recovered();
-      return dropped;
+      return result;
     } catch (error) {
       if (!this.#degradable(error)) throw error;
       this.#degrade(error);
-      return false;
+      return fallback;
     }
   }
 

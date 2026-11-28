@@ -1,10 +1,11 @@
 import { context, trace } from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import {
   InMemorySpanExporter,
-  NodeTracerProvider,
   SimpleSpanProcessor,
+  TracerProvider,
   type ReadableSpan,
-} from '@opentelemetry/sdk-trace-node';
+} from '@opentelemetry/sdk-trace';
 
 /**
  * One SDK for the whole run. `bun test` runs every file in one process and the
@@ -13,9 +14,12 @@ import {
  */
 export const exporter = new InMemorySpanExporter();
 
-new NodeTracerProvider({
-  spanProcessors: [new SimpleSpanProcessor(exporter)],
-}).register();
+trace.setGlobalTracerProvider(
+  new TracerProvider({
+    spanProcessors: [new SimpleSpanProcessor({ exporter })],
+  }),
+);
+context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
 
 /** The finished spans in `traceId`, which keeps one test's spans from another's. */
 export const spansOf = (traceId: string): readonly ReadableSpan[] =>

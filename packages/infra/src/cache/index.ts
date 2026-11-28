@@ -12,6 +12,7 @@ export {
 export { CacheModule, type CacheModuleSettings } from './module.js';
 export { CacheOptions, type CacheOptionsInit } from './options.js';
 export { RedisCacheStore, type CacheRedis } from './redis.js';
+export { escapePattern } from './pattern.js';
 export { CacheStore } from './store.js';
 export {
   TieredCacheStore,

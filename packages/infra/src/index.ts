@@ -23,6 +23,7 @@ export {
   MeteredCacheStore,
   RedisCacheStore,
   TieredCacheStore,
+  escapePattern,
   type CacheModuleSettings,
   type CacheLayerOptions,
   type CacheOperationStats,

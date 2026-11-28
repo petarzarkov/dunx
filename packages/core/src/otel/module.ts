@@ -8,7 +8,8 @@ import { OtelTracer } from './tracer.js';
  * spans through. Register an SDK before `create`; this module never does.
  *
  * ```ts
- * new NodeTracerProvider({ spanProcessors: [...] }).register();
+ * trace.setGlobalTracerProvider(new TracerProvider({ spanProcessors: [...] }));
+ * context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
  *
  * @Module({ imports: [OtelModule, UsersModule] })
  * export class AppModule {}
