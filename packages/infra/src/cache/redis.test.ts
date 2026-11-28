@@ -86,4 +86,18 @@ describe.if(live)('RedisCacheStore against a live server', () => {
     await Bun.sleep(80);
     expect(await store.get(`${ns}:brief`)).toBeUndefined();
   });
+
+  it('lists with SCAN and deletes by prefix with UNLINK', async () => {
+    await Promise.all(
+      Array.from({ length: 1_200 }, (_, i) =>
+        store.set(`${ns}:bulk:${i}`, i, 60_000),
+      ),
+    );
+    await store.set(`${ns}:keep`, 1, 60_000);
+
+    expect(await store.keys(`${ns}:bulk:*`)).toHaveLength(1_200);
+    expect(await store.delByPrefix(`${ns}:bulk:`)).toBe(1_200);
+    expect(await store.keys(`${ns}:[bk]*`)).toEqual([`${ns}:keep`]);
+    await store.del(`${ns}:keep`);
+  });
 });

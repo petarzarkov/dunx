@@ -1,4 +1,5 @@
 import { AppError } from '@dunx/core';
+import { patternToRegExp } from './pattern.js';
 import { CacheStore } from './store.js';
 
 interface Entry {
@@ -69,5 +70,28 @@ export class MemoryCacheStore extends CacheStore {
 
   del(key: string): Promise<boolean> {
     return Promise.resolve(this.#entries.delete(key));
+  }
+
+  /** A full pass over the Map, bounded by `max`. Does not touch recency. */
+  override keys(pattern: string): Promise<string[]> {
+    const matches = patternToRegExp(pattern);
+    const now = Date.now();
+    const found: string[] = [];
+    for (const [key, entry] of this.#entries) {
+      if (entry.expiresAt > now && matches.test(key)) found.push(key);
+    }
+    return Promise.resolve(found);
+  }
+
+  /** Counts live entries; an expired one is dropped without being counted. */
+  override delByPrefix(prefix: string): Promise<number> {
+    const now = Date.now();
+    let removed = 0;
+    for (const [key, entry] of this.#entries) {
+      if (!key.startsWith(prefix)) continue;
+      this.#entries.delete(key);
+      if (entry.expiresAt > now) removed += 1;
+    }
+    return Promise.resolve(removed);
   }
 }

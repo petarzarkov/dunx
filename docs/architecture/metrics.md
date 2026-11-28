@@ -100,7 +100,7 @@ send someone to different places.
 There is no `slowest`, for the reason `RedisMetrics` has none - the analogue is a
 cache key, which is caller data with no redaction that would make it safe to serve
 over the stats endpoint. Nothing is keyed on caller data either, so unlike the
-queue and Redis series there is nothing to cap: three operations, three series.
+queue and Redis series there is nothing to cap: five operations, five series.
 
 ## Re-measured: the cost case against OpenTelemetry has collapsed, and the answer held anyway
 

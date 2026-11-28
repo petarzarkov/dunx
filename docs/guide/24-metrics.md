@@ -222,7 +222,7 @@ There is no `slowest` field, for the reason `RedisMetrics` has none. A cache key
 is application data, and the snapshot is served over the dashboard's stats
 endpoint.
 
-There is no caller-chosen label either, so the series count is three and nothing
+There is no caller-chosen label either, so the series count is five and nothing
 here is capped.
 
 ## Reading Redis commands

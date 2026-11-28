@@ -1,0 +1,41 @@
+import { afterAll, beforeAll, expect, it } from 'bun:test';
+import type { HttpApp } from '@dunx/http';
+import { testClient, type TestClient } from '@dunx/testing';
+import { createApp } from './main.js';
+
+/** `Cache.keys` and `Cache.delByPrefix` behind the catalog's prefix routes. */
+let app: HttpApp;
+let client: TestClient;
+
+beforeAll(async () => {
+  app = await createApp();
+  client = testClient(await app.listen(0));
+});
+
+afterAll(async () => {
+  await app.shutdown();
+});
+
+it('lists and evicts cached quotes by symbol prefix', async () => {
+  // Unique per run: every file shares one L2 prefix, so `delByPrefix` on a
+  // fixed symbol would drop entries another file is reading.
+  const tag = `p${crypto.randomUUID().slice(0, 6)}`;
+  const symbols = ['a', 'b', 'c'].map((s) => `${tag}${s}`);
+  await Promise.all(symbols.map((s) => client.json(`api/catalog/${s}`)));
+
+  const listed = await client.json<{ symbols: string[] }>(
+    `api/catalog/cached?prefix=${tag}`,
+  );
+  expect(listed.body.symbols).toEqual(symbols);
+
+  const evicted = await client.json<{ evicted: number }>(
+    `api/catalog?prefix=${tag}`,
+    { method: 'DELETE' },
+  );
+  expect(evicted.body.evicted).toBe(3);
+
+  const after = await client.json<{ symbols: string[] }>(
+    `api/catalog/cached?prefix=${tag}`,
+  );
+  expect(after.body.symbols).toEqual([]);
+});

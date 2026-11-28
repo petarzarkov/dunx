@@ -1,4 +1,4 @@
-import { Cache } from '@dunx/infra/cache';
+import { Cache, escapePattern } from '@dunx/infra/cache';
 
 export interface Quote {
   readonly symbol: string;
@@ -19,6 +19,17 @@ export class Catalog {
 
   quote(symbol: string): Promise<Quote> {
     return this.cache.wrap(`quote:${symbol}`, () => this.#load(symbol));
+  }
+
+  /** Symbols cached under `prefix`, found with `SCAN` rather than `KEYS`. */
+  async cached(prefix: string): Promise<string[]> {
+    const keys = await this.cache.keys(`quote:${escapePattern(prefix)}*`);
+    return keys.map((key) => key.slice('quote:'.length)).toSorted();
+  }
+
+  /** Every symbol starting with `prefix`, from both tiers, in batches. */
+  evictMatching(prefix: string): Promise<number> {
+    return this.cache.delByPrefix(`quote:${prefix}`);
   }
 
   /** Drops the entry from both tiers of this process. */

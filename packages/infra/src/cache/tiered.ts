@@ -129,4 +129,29 @@ export class TieredCacheStore extends CacheStore {
     ]);
     return near || far;
   }
+
+  /** The union of both tiers, each key once. */
+  override async keys(pattern: string): Promise<string[]> {
+    const [near, far] = await Promise.all([
+      this.#localEnabled ? this.l1.keys(pattern) : Promise.resolve([]),
+      this.#remoteEnabled ? this.l2.keys(pattern) : Promise.resolve([]),
+    ]);
+    return [...new Set([...near, ...far])];
+  }
+
+  /**
+   * Both tiers, resolving the larger of their two counts. L1 holds what this
+   * process wrote or promoted out of L2, so it is normally a subset of L2 and the
+   * larger count is the number of distinct keys removed.
+   */
+  override async delByPrefix(prefix: string): Promise<number> {
+    for (const key of this.#promoting.keys()) {
+      if (key.startsWith(prefix)) this.#superseded.add(key);
+    }
+    const [near, far] = await Promise.all([
+      this.#localEnabled ? this.l1.delByPrefix(prefix) : Promise.resolve(0),
+      this.#remoteEnabled ? this.l2.delByPrefix(prefix) : Promise.resolve(0),
+    ]);
+    return Math.max(near, far);
+  }
 }

@@ -1,7 +1,11 @@
+import { escapePattern } from './pattern.js';
 import { CacheStore } from './store.js';
 
+/** The `COUNT` hint per `SCAN` call, which is also the most one `UNLINK` takes. */
+const SCAN_BATCH = 500;
+
 /**
- * The three commands the L2 store needs, restated structurally rather than
+ * The commands the L2 store needs, restated structurally rather than
  * imported. `RedisConnection` satisfies it, and so does a bare `Bun.RedisClient`,
  * without either being named here - the same split `ThrottleStore` and
  * `ThrottleRedis` take in `@dunx/http`.
@@ -14,10 +18,13 @@ export interface CacheRedis {
     options?: { readonly px?: number },
   ): Promise<string | null>;
   del(key: string): Promise<number>;
+  /** `SCAN` and `UNLINK`, through the raw escape hatch both clients share: their
+   * typed `scan` signatures differ, so naming one would exclude the other. */
+  send(command: string, args: string[]): Promise<unknown>;
 }
 
 /**
- * L2: `SET key value PX ttl`, `GET`, `DEL`, over a connection the app already
+ * L2: `SET key value PX ttl`, `GET`, `DEL`, `SCAN` and `UNLINK`, over a connection the app already
  * owns. It opens none of its own and closes none, so it cannot hold the event loop
  * open past shutdown.
  *
@@ -48,5 +55,41 @@ export class RedisCacheStore extends CacheStore {
 
   async del(key: string): Promise<boolean> {
     return (await this.redis.del(key)) > 0;
+  }
+
+  /** `SCAN ... MATCH`, never `KEYS`, which blocks the server for the whole
+   * keyspace. A key `SCAN` yields twice is reported once. */
+  override async keys(pattern: string): Promise<string[]> {
+    const found = new Set<string>();
+    for await (const batch of this.#scan(pattern)) {
+      for (const key of batch) found.add(key);
+    }
+    return [...found];
+  }
+
+  /** One `UNLINK` per `SCAN` page, so no command carries more than
+   * `SCAN_BATCH` keys and the memory is reclaimed off the main thread. */
+  override async delByPrefix(prefix: string): Promise<number> {
+    let removed = 0;
+    for await (const batch of this.#scan(`${escapePattern(prefix)}*`)) {
+      if (batch.length === 0) continue;
+      removed += Number(await this.redis.send('UNLINK', batch));
+    }
+    return removed;
+  }
+
+  async *#scan(pattern: string): AsyncGenerator<string[]> {
+    let cursor = '0';
+    do {
+      const [next, batch] = (await this.redis.send('SCAN', [
+        cursor,
+        'MATCH',
+        pattern,
+        'COUNT',
+        String(SCAN_BATCH),
+      ])) as [string, string[]];
+      cursor = next;
+      yield batch;
+    } while (cursor !== '0');
   }
 }
