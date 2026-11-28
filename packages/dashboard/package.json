@@ -54,17 +54,17 @@
     "typecheck": "bun check"
   },
   "devDependencies": {
-    "@bull-board/api": "8.6.0",
-    "@bull-board/bun": "8.6.0",
-    "@bull-board/ui": "8.6.0",
+    "@bull-board/api": "9.14.0",
+    "@bull-board/bun": "9.14.0",
+    "@bull-board/ui": "9.14.0",
     "@dunx/core": "workspace:*",
     "@dunx/http": "workspace:*",
     "bullmq": "6.7.10"
   },
   "peerDependencies": {
-    "@bull-board/api": "^8.6.0",
-    "@bull-board/bun": "^8.6.0",
-    "@bull-board/ui": "^8.6.0",
+    "@bull-board/api": "^8.6.0 || ^9.0.0",
+    "@bull-board/bun": "^8.6.0 || ^9.0.0",
+    "@bull-board/ui": "^8.6.0 || ^9.0.0",
     "@dunx/core": "workspace:*",
     "@dunx/http": "workspace:*",
     "@types/bun": ">=1.4.3"

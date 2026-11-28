@@ -26,7 +26,7 @@ export const ShowMeTheCode = (): React.JSX.Element => {
           </Text>
         </Stack>
 
-        <Grid gutter="lg">
+        <Grid gap="lg">
           <Grid.Col span={{ base: 12, sm: 3 }}>
             <div
               className="sample-tabs"

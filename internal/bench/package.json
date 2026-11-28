@@ -33,7 +33,7 @@
     "@dunx/infra": "workspace:*",
     "@dunx/transform": "workspace:*",
     "@hono/node-server": "2.1.11",
-    "@hono/zod-validator": "0.7.6",
+    "@hono/zod-validator": "0.9.1",
     "@sinclair/typebox": "0.34.52",
     "ajv": "8.20.0",
     "arktype": "2.2.10",
@@ -48,9 +48,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@nestjs/common": "11.1.28",
-    "@nestjs/core": "11.1.28",
-    "@nestjs/platform-fastify": "11.1.28",
+    "@nestjs/common": "12.6.3",
+    "@nestjs/core": "12.6.3",
+    "@nestjs/platform-fastify": "12.6.3",
     "@types/express": "5.0.6",
     "@types/pg": "8.23.1",
     "reflect-metadata": "0.2.2"
