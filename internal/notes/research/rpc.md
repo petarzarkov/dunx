@@ -146,7 +146,8 @@ A throwaway `package.json` under `probes/grpc-sandbox/`, so the repo lockfile is
 
 https://github.com/oven-sh/bun/issues/21759 reported a grpc-js server on Bun 1.2.20
 emitting repeated empty DATA frames and no trailers, which made Envoy 1.34.3 abort with
-`PROTOCOL_ERROR`. It is closed with no fix version named, so probe 3d read the wire with a
+`PROTOCOL_ERROR`. It is closed as completed by oven-sh/bun#29075 and #29812, with no
+release named, so probe 3d read the wire with a
 raw `node:http2` client rather than trusting grpc-js to parse its own output:
 
 ```
@@ -471,7 +472,7 @@ gRPC recipe in the docs serves the same reader for none of the maintenance.
   `Response` still hosts no native gRPC, and 1.4.2 has no trailer API. Re-probe on each
   Bun minor with `probes/04-bunserve-h2-trailers.ts`; the native-gRPC verdict flips when
   `'trailers' in Response.prototype` stops returning `false`.
-- **oven-sh/bun#21759 is closed with no fix version.** Verified fixed on 1.3.14 by reading
+- **oven-sh/bun#21759 is closed by #29075 and #29812, no release named.** Verified fixed on 1.3.14 by reading
   the wire, not by trusting grpc-js. A regression is silent to a loopback test and fatal
   behind Envoy, so `probes/grpc-sandbox/probe-frames.ts` asserts `empty=0` rather than
   "the call succeeded".

@@ -548,10 +548,14 @@ The last row is the price upstream names: an untyped `sql.array()` has no cast, 
 with nothing to infer from the server returns the literal. Pass the type. The
 pooled `BEGIN` refusal is unchanged.
 
-The `sql.array()` cast defect is filed as
-[#41242](https://github.com/oven-sh/bun/issues/41242). Four earlier issues shipped
-`sql.array()` and are closed as completed, the last two on 2025-09-27 and
-2025-09-30, before 1.4.0; the raw-array and cast paths above still fail:
+The `sql.array()` cast defect was filed as
+[#41242](https://github.com/oven-sh/bun/issues/41242) and fixed in 1.4.4 by
+[#45304](https://github.com/oven-sh/bun/pull/45304). Re-measured on 1.4.5 against
+Postgres 16.15: a raw array binds under `$1::text[]` and `$1::int[]`, and so does
+`sql.array()` with either cast.
+
+Four earlier issues shipped `sql.array()` and are
+closed as completed, the last two on 2025-09-27 and 2025-09-30, before 1.4.0:
 [#16840](https://github.com/oven-sh/bun/issues/16840),
 [#17798](https://github.com/oven-sh/bun/issues/17798),
 [#18775](https://github.com/oven-sh/bun/issues/18775),
@@ -566,9 +570,10 @@ $1 = [{ id: 1 }]                   json_typeof -> array
 
 So `json_to_recordset($1::json)` fails with `cannot call json_to_recordset on a
 scalar` against a string a `pg`-based library already stringified, and succeeds
-against the raw value. Filed as [#40942](https://github.com/oven-sh/bun/issues/40942). Unchanged on 1.4.4,
-whose SQL consolidation lists it as "not changed" and documents how to store each
-kind of value instead.
+against the raw value. Filed as [#40942](https://github.com/oven-sh/bun/issues/40942), since closed as a
+duplicate of [#28819](https://github.com/oven-sh/bun/issues/28819), which is open
+with its fix [#40944](https://github.com/oven-sh/bun/pull/40944) unmerged.
+Still reproduces on 1.4.5 against Postgres 16.15.
 
 ### An in-flight MySQL query does not hold the event loop open
 
