@@ -175,8 +175,8 @@ the text is truncated, so a long literal is never left half in the snapshot.
 }
 ```
 
-Three operations - `get`, `set`, `del` - always in that order, and only the ones
-that have run. `hitRate` is `hits / (hits + misses)`, and `0` before the first
+Five operations - `get`, `set`, `del`, `keys`, `delByPrefix` - always in that
+order, and only the ones that have run. `hitRate` is `hits / (hits + misses)`, and `0` before the first
 read.
 
 A `get` that threw counts in `errors` and is left out of `hitRate`. An unreachable
