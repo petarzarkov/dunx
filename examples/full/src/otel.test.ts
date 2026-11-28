@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, expect, it } from 'bun:test';
-import { SpanKind } from '@opentelemetry/api';
+import { context, SpanKind, trace } from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import {
   InMemorySpanExporter,
-  NodeTracerProvider,
   SimpleSpanProcessor,
+  TracerProvider,
   type ReadableSpan,
-} from '@opentelemetry/sdk-trace-node';
+} from '@opentelemetry/sdk-trace';
 import type { HttpApp } from '@dunx/http';
 import { createApp } from './main.js';
 
@@ -19,9 +20,12 @@ import { createApp } from './main.js';
  * unreachable, the contract `cache`, `jobs` and `messaging` tests keep.
  */
 const exporter = new InMemorySpanExporter();
-new NodeTracerProvider({
-  spanProcessors: [new SimpleSpanProcessor(exporter)],
-}).register();
+trace.setGlobalTracerProvider(
+  new TracerProvider({
+    spanProcessors: [new SimpleSpanProcessor({ exporter })],
+  }),
+);
+context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
 
 let app: HttpApp;
 let base = '';

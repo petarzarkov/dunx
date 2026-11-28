@@ -7,22 +7,28 @@ loads `@opentelemetry/api`.
 ## Turning it on
 
 ```sh
-bun add @opentelemetry/api @opentelemetry/sdk-trace-node @opentelemetry/exporter-trace-otlp-http
+bun add @opentelemetry/api @opentelemetry/sdk-trace @opentelemetry/context-async-hooks @opentelemetry/exporter-trace-otlp-http
 ```
 
-Register a provider before `create`, then import the module:
+Register a provider and a context manager before `create`, then import the
+module. The context manager is what keeps a span active across `await`; without
+it, every span is a root:
 
 ```ts
 // src/main.ts
+import { context, trace } from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
-import {
-  BatchSpanProcessor,
-  NodeTracerProvider,
-} from '@opentelemetry/sdk-trace-node';
+import { BatchSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';
 
-new NodeTracerProvider({
-  spanProcessors: [new BatchSpanProcessor(new OTLPTraceExporter())],
-}).register();
+trace.setGlobalTracerProvider(
+  new TracerProvider({
+    spanProcessors: [
+      new BatchSpanProcessor({ exporter: new OTLPTraceExporter() }),
+    ],
+  }),
+);
+context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
 
 const app = await HttpFactory.create(AppModule);
 ```
@@ -149,7 +155,7 @@ import `OtelModule`:
 
 ```ts
 // src/jobs.processor.ts
-import './tracing.js'; // registers the NodeTracerProvider
+import './tracing.js'; // registers the TracerProvider
 import { JobProcessor } from '@dunx/infra/queue';
 import { JobsProcessorModule } from './jobs.processor.module.js'; // imports OtelModule
 
@@ -208,17 +214,22 @@ trace:
 
 ```ts
 // test/otel.ts
+import { context, trace } from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import {
   InMemorySpanExporter,
-  NodeTracerProvider,
   SimpleSpanProcessor,
-} from '@opentelemetry/sdk-trace-node';
+  TracerProvider,
+} from '@opentelemetry/sdk-trace';
 
 export const exporter = new InMemorySpanExporter();
 
-new NodeTracerProvider({
-  spanProcessors: [new SimpleSpanProcessor(exporter)],
-}).register();
+trace.setGlobalTracerProvider(
+  new TracerProvider({
+    spanProcessors: [new SimpleSpanProcessor({ exporter })],
+  }),
+);
+context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
 ```
 
 ```ts

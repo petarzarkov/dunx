@@ -1,10 +1,11 @@
 import { afterEach, beforeAll, describe, expect, it } from 'bun:test';
-import { SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
+import { context, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
 import {
   InMemorySpanExporter,
-  NodeTracerProvider,
   SimpleSpanProcessor,
-} from '@opentelemetry/sdk-trace-node';
+  TracerProvider,
+} from '@opentelemetry/sdk-trace';
 import { AppFactory } from '../di/app.js';
 import { Module } from '../di/module.js';
 import { Tracer } from '../tracing/tracer.js';
@@ -13,9 +14,14 @@ import { OtelModule, OtelTracer } from './index.js';
 const exporter = new InMemorySpanExporter();
 
 beforeAll(() => {
-  new NodeTracerProvider({
-    spanProcessors: [new SimpleSpanProcessor(exporter)],
-  }).register();
+  trace.setGlobalTracerProvider(
+    new TracerProvider({
+      spanProcessors: [new SimpleSpanProcessor({ exporter })],
+    }),
+  );
+  context.setGlobalContextManager(
+    new AsyncLocalStorageContextManager().enable(),
+  );
 });
 
 afterEach(() => {
