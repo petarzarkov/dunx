@@ -1,4 +1,4 @@
-import { patternToRegExp } from './pattern.js';
+import { patternMatcher } from './pattern.js';
 import type { CacheRedis } from './redis.js';
 
 /** A `CacheRedis` with no server, so the L2 paths are asserted without one. */
@@ -49,12 +49,12 @@ export class FakeRedis implements CacheRedis {
       );
     }
     const start = Number(args[0]);
-    const matches = patternToRegExp(args[2] ?? '*');
+    const matches = patternMatcher(args[2] ?? '*');
     if (start === 0) this.#scanning = [...this.entries.keys()];
     const end = start + this.page;
     const batch = this.#scanning
       .slice(start, end)
-      .filter((key) => this.entries.has(key) && matches.test(key));
+      .filter((key) => this.entries.has(key) && matches(key));
     const done = end >= this.#scanning.length;
     return Promise.resolve([done ? '0' : String(end), batch]);
   }

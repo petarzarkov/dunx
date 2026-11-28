@@ -68,7 +68,11 @@ the scan runs may or may not be included.
 would match every key in the store, so it is refused.
 
 `TieredCacheStore` lists the union of both tiers and removes from both,
-resolving the larger of the two counts. A `CacheStore` written before these
+resolving the number of distinct keys removed. L1 is not a subset of L2, so with
+both tiers on it lists both first, one extra `SCAN` pass.
+
+A `set` still writing L2 when a `del` or `delByPrefix` lands does not then write
+L1, so the delete is the final state in both tiers. A `CacheStore` written before these
 existed still compiles: `keys` throws until it is overridden, and `delByPrefix`
 defaults to `keys` then `del` per key.
 

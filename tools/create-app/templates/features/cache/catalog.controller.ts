@@ -12,12 +12,12 @@ const SymbolPrefix = z
   .object({ prefix: z.string().min(1).max(12) })
   .meta({ id: 'QuotePrefix', description: 'Symbols starting with this' });
 
-const byPrefix = { query: SymbolPrefix } as const;
+const byPrefix = { params: SymbolPrefix } as const;
 
 /**
  * `Cache.wrap` behind read one, read it again, drop it. The second read of a
- * symbol leaves `loads` where it was. `cached` and `DELETE /` list and drop by
- * symbol prefix.
+ * symbol leaves `loads` where it was. `/by-prefix/:prefix` lists and drops by
+ * symbol prefix: two segments, so no symbol can be shadowed by it.
  */
 @Controller('catalog')
 export class CatalogController {
@@ -28,18 +28,18 @@ export class CatalogController {
     return { loads: this.catalog.loads };
   }
 
-  @Get('/cached', byPrefix)
-  async cached({ query }: Input<typeof byPrefix>): Promise<{
+  @Get('/by-prefix/:prefix', byPrefix)
+  async cached({ params }: Input<typeof byPrefix>): Promise<{
     symbols: string[];
   }> {
-    return { symbols: await this.catalog.cached(query.prefix) };
+    return { symbols: await this.catalog.cached(params.prefix) };
   }
 
-  @Delete('/', byPrefix)
+  @Delete('/by-prefix/:prefix', byPrefix)
   async evictMatching({
-    query,
+    params,
   }: Input<typeof byPrefix>): Promise<{ evicted: number }> {
-    return { evicted: await this.catalog.evictMatching(query.prefix) };
+    return { evicted: await this.catalog.evictMatching(params.prefix) };
   }
 
   @Get('/:symbol', oneQuote)

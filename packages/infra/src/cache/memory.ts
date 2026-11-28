@@ -1,5 +1,5 @@
 import { AppError } from '@dunx/core';
-import { patternToRegExp } from './pattern.js';
+import { patternMatcher } from './pattern.js';
 import { CacheStore } from './store.js';
 
 interface Entry {
@@ -74,11 +74,11 @@ export class MemoryCacheStore extends CacheStore {
 
   /** A full pass over the Map, bounded by `max`. Does not touch recency. */
   override keys(pattern: string): Promise<string[]> {
-    const matches = patternToRegExp(pattern);
+    const matches = patternMatcher(pattern);
     const now = Date.now();
     const found: string[] = [];
     for (const [key, entry] of this.#entries) {
-      if (entry.expiresAt > now && matches.test(key)) found.push(key);
+      if (entry.expiresAt > now && matches(key)) found.push(key);
     }
     return Promise.resolve(found);
   }

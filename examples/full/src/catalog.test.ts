@@ -24,18 +24,24 @@ it('lists and evicts cached quotes by symbol prefix', async () => {
   await Promise.all(symbols.map((s) => client.json(`api/catalog/${s}`)));
 
   const listed = await client.json<{ symbols: string[] }>(
-    `api/catalog/cached?prefix=${tag}`,
+    `api/catalog/by-prefix/${tag}`,
   );
   expect(listed.body.symbols).toEqual(symbols);
 
   const evicted = await client.json<{ evicted: number }>(
-    `api/catalog?prefix=${tag}`,
+    `api/catalog/by-prefix/${tag}`,
     { method: 'DELETE' },
   );
   expect(evicted.body.evicted).toBe(3);
 
   const after = await client.json<{ symbols: string[] }>(
-    `api/catalog/cached?prefix=${tag}`,
+    `api/catalog/by-prefix/${tag}`,
   );
   expect(after.body.symbols).toEqual([]);
+});
+
+it('still reads a symbol named like a catalog route', async () => {
+  const quote = await client.json<{ symbol: string }>('api/catalog/cached');
+  expect(quote.status).toBe(200);
+  expect(quote.body.symbol).toBe('cached');
 });

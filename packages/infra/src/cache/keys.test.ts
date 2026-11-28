@@ -6,7 +6,7 @@ import { FakeRedis } from './fake-redis.fixture.js';
 import { MemoryCacheStore } from './memory.js';
 import { CacheMetrics, MeteredCacheStore } from './metrics.js';
 import { CacheOptions } from './options.js';
-import { escapePattern, patternToRegExp } from './pattern.js';
+import { escapePattern, patternMatcher } from './pattern.js';
 import { RedisCacheStore } from './redis.js';
 import { CacheStore } from './store.js';
 import { TieredCacheStore } from './tiered.js';
@@ -43,12 +43,12 @@ class LegacyStore extends CacheStore {
 /** A store implementing only `keys`, so `delByPrefix` is the base default. */
 class ListingStore extends LegacyStore {
   override async keys(pattern: string): Promise<string[]> {
-    const matches = patternToRegExp(pattern);
-    return [...this.entries.keys()].filter((key) => matches.test(key));
+    const matches = patternMatcher(pattern);
+    return [...this.entries.keys()].filter((key) => matches(key));
   }
 }
 
-describe('patternToRegExp', () => {
+describe('patternMatcher', () => {
   it.each([
     ['sys:*', 'sys:menu:a/b', true],
     ['sys:*', 'xsys:a', false],
@@ -59,17 +59,33 @@ describe('patternToRegExp', () => {
     ['h[a-c]llo', 'hbllo', true],
     ['a\\*b', 'a*b', true],
     ['a\\*b', 'axb', false],
-    ['a[b', 'a[b', true],
+    ['a[b', 'ab', true],
+    ['a[b', 'a[b', false],
+    ['[a\\]b]', ']', true],
+    ['[a\\]b]', 'b', true],
+    ['[a\\]b]', '\\', false],
+    ['[z-a]', 'm', true],
+    ['[z-a]', 'A', false],
     ['a.b', 'axb', false],
+    ['**a**', 'xay', true],
+    ['', '', true],
+    ['', 'a', false],
   ])('%p against %p is %p', (pattern, key, expected) => {
-    expect(patternToRegExp(pattern).test(key)).toBe(expected);
+    expect(patternMatcher(pattern)(key)).toBe(expected);
+  });
+
+  it('stays linear on a run of wildcards against a key that misses', () => {
+    const matches = patternMatcher(`${'*a'.repeat(30)}b`);
+    const started = performance.now();
+    expect(matches('a'.repeat(5_000))).toBe(false);
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it('round-trips an escaped literal as an exact match', () => {
     const literal = 'a*b?[c]\\d';
-    const matches = patternToRegExp(escapePattern(literal));
-    expect(matches.test(literal)).toBe(true);
-    expect(matches.test('aXb?[c]\\d')).toBe(false);
+    const matches = patternMatcher(escapePattern(literal));
+    expect(matches(literal)).toBe(true);
+    expect(matches('aXb?[c]\\d')).toBe(false);
   });
 });
 
@@ -180,6 +196,59 @@ describe('TieredCacheStore', () => {
     const { l1, l2, store } = await tiers();
     expect(await store.delByPrefix('a:')).toBe(2);
     expect(l1.size + l2.size).toBe(0);
+  });
+
+  it('counts keys held by only one tier each', async () => {
+    const l1 = new MemoryCacheStore();
+    const l2 = new MemoryCacheStore();
+    // L1 outlived its remote copy; another process wrote L2 alone.
+    await l1.set('a:old', 1, 60_000);
+    await l2.set('a:new', 2, 60_000);
+    await l1.set('a:both', 3, 60_000);
+    await l2.set('a:both', 3, 60_000);
+    expect(await new TieredCacheStore(l1, l2).delByPrefix('a:')).toBe(3);
+    expect(l1.size + l2.size).toBe(0);
+  });
+
+  /** An L2 whose writes wait for `release`, to land a delete mid-write. */
+  const slowRemote = () => {
+    const l1 = new MemoryCacheStore();
+    const l2 = new MemoryCacheStore();
+    const gates: (() => void)[] = [];
+    const write = l2.set.bind(l2);
+    l2.set = async (key, value, ttl) => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      gates.push(resolve);
+      await promise;
+      return write(key, value, ttl);
+    };
+    return { l1, l2, gates, store: new TieredCacheStore(l1, l2) };
+  };
+
+  it.each([
+    ['del', (store: TieredCacheStore) => store.del('a:1')],
+    ['delByPrefix', (store: TieredCacheStore) => store.delByPrefix('a:')],
+  ] as const)(
+    'keeps a key out of L1 when %s lands during its L2 write',
+    async (_, remove) => {
+      const { l1, gates, store } = slowRemote();
+      const writing = store.set('a:1', 'stale', 60_000);
+      await Bun.sleep(0);
+      await remove(store);
+      for (const release of gates) release();
+      await writing;
+      expect(await l1.get('a:1')).toBeUndefined();
+    },
+  );
+
+  it('lets the later of two overlapping writes reach L1', async () => {
+    const { l1, gates, store } = slowRemote();
+    const first = store.set('a:1', 'first', 60_000);
+    const second = store.set('a:1', 'second', 60_000);
+    await Bun.sleep(0);
+    for (const release of gates) release();
+    await Promise.all([first, second]);
+    expect(await l1.get('a:1')).toBe('second');
   });
 
   it('skips a disabled tier', async () => {
