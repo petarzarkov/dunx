@@ -51,8 +51,8 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@opentelemetry/api": "1.9.1",
-    "@opentelemetry/sdk-trace-node": "2.11.0"
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/sdk-trace-node": "2.12.0"
   },
   "peerDependencies": {
     "@opentelemetry/api": "^1.4.0"

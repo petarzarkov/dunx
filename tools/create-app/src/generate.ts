@@ -86,13 +86,13 @@ export const manifest = (
  * silently diverging from a version combination that is actually exercised.
  */
 export const THIRD_PARTY: Readonly<Record<string, string>> = Object.freeze({
-  zod: '4.5.4',
-  'swagger-ui-dist': '5.32.14',
-  'drizzle-orm': '0.45.2',
-  'better-auth': '1.6.25',
-  bullmq: '6.3.4',
-  ioredis: '6.0.0',
-  '@opentelemetry/api': '1.9.1',
+  zod: '4.6.7',
+  'swagger-ui-dist': '5.36.0',
+  'drizzle-orm': '0.45.4',
+  'better-auth': '1.7.28',
+  bullmq: '6.7.10',
+  ioredis: '6.1.0',
+  '@opentelemetry/api': '1.10.0',
 });
 
 const versionOf = (dep: string): string => THIRD_PARTY[dep] ?? 'latest';

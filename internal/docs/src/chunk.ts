@@ -26,10 +26,16 @@ export const useChunk = <T>(
   peek?: () => T | undefined,
 ): T | undefined => {
   const [value, setValue] = useState<T | undefined>(() => peek?.());
+  // Reset during render rather than in the effect, so a new key never paints
+  // the previous key's value for one frame.
+  const [shown, setShown] = useState(key);
+  if (shown !== key) {
+    setShown(key);
+    setValue(peek?.());
+  }
 
   useEffect(() => {
     let current = true;
-    setValue(peek?.());
     void load().then((next) => {
       // A seeded value is never dropped for the `undefined` a missing chunk
       // resolves to.

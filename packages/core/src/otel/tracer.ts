@@ -8,6 +8,7 @@ import {
   type Context,
   type Span,
   type SpanOptions as OtelSpanOptions,
+  type Tracer as OtelApiTracer,
 } from '@opentelemetry/api';
 import type { TraceIds } from '../logger/traceparent.js';
 import {
@@ -60,7 +61,13 @@ class OtelSpan extends ActiveSpan {
  * only one way: a provider registered through 1.8 drops spans started through 1.9.
  */
 export class OtelTracer extends Tracer {
-  readonly #tracer = trace.getTracer('@dunx/core');
+  /**
+   * Resolved per span until one records, then kept. A tracer taken before the
+   * SDK registers can stay a no-op for good: API 1.10 ships separate ESM and CJS
+   * entries, a CJS SDK registers through the CJS copy, and the ESM copy's proxy
+   * never receives the delegate. Asking again finds the registered provider.
+   */
+  #tracer: OtelApiTracer | undefined;
 
   override span<T>(
     name: string,
@@ -75,7 +82,8 @@ export class OtelTracer extends Tracer {
       started.attributes = options.attributes;
     }
     if (options.startTime !== undefined) started.startTime = options.startTime;
-    const span = this.#tracer.startSpan(name, started, parent);
+    const tracer = this.#tracer ?? trace.getTracer('@dunx/core');
+    const span = tracer.startSpan(name, started, parent);
 
     /**
      * No SDK registered, so the API hands back its non-recording span: nothing
@@ -89,6 +97,7 @@ export class OtelTracer extends Tracer {
       span.end();
       return fn(NOOP_SPAN);
     }
+    this.#tracer = tracer;
 
     const active = new OtelSpan(span);
     const failed = (error: unknown): never => {
