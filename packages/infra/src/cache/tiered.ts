@@ -16,8 +16,8 @@ export type RemoteCacheOptions = CacheLayerOptions;
 export interface TieredCacheOptions {
   /**
    * How long a value read out of L2 stays in L1 when local.ttl is omitted,
-   * in milliseconds. L2 reports no remaining lifetime, so a promoted entry
-   * gets this rather than what is left of the original.
+   * in milliseconds. A promoted entry never outlives the L2 copy it came from,
+   * where L2 can say how long that copy has left.
    *
    * @default 30000
    */
@@ -91,14 +91,24 @@ export class TieredCacheStore extends CacheStore {
 
     this.#promoting.set(key, (this.#promoting.get(key) ?? 0) + 1);
     try {
-      const far = await this.l2.get<V>(key);
+      // Side by side, so one round trip on a pipelining client. A store without
+      // `ttl()` rejects it, and the promotion keeps the configured lifetime.
+      const [far, left] = await Promise.all([
+        this.l2.get<V>(key),
+        this.#localEnabled
+          ? this.l2.ttl(key).catch(() => undefined)
+          : Promise.resolve(undefined),
+      ]);
       if (far === undefined) return undefined;
       // A `del` or `set` landing while the L2 read was in flight has already
       // run. Promoting now would put the old value back into L1 and answer
       // from it until the local ttl expired, so the write is dropped instead.
       if (this.#superseded.has(key)) return undefined;
       if (this.#localEnabled) {
-        await this.l1.set(key, far, this.#localTtl ?? this.#ttl);
+        // Capped, so a promoted copy cannot outlive the L2 entry, nor the tag
+        // markers written beside it: an invalidation would no longer find it.
+        const ttl = Math.min(this.#localTtl ?? this.#ttl, left ?? Infinity);
+        await this.l1.set(key, far, ttl);
       }
       return far;
     } finally {
@@ -143,6 +153,14 @@ export class TieredCacheStore extends CacheStore {
       this.#remoteEnabled ? this.l2.del(key) : Promise.resolve(false),
     ]);
     return near || far;
+  }
+
+  /** L2's when it holds the key, since a promoted L1 copy carries the promotion
+   * ttl rather than what is left of the original; L1's otherwise. */
+  override async ttl(key: string): Promise<number | undefined> {
+    const far = this.#remoteEnabled ? await this.l2.ttl(key) : undefined;
+    if (far !== undefined || !this.#localEnabled) return far;
+    return this.l1.ttl(key);
   }
 
   /** The union of both tiers, each key once. */

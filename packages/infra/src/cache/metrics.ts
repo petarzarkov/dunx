@@ -7,6 +7,7 @@ export const CacheOperation = Object.freeze({
   DEL: 'del',
   KEYS: 'keys',
   DEL_PREFIX: 'delByPrefix',
+  TTL: 'ttl',
 } as const);
 export type CacheOperation =
   (typeof CacheOperation)[keyof typeof CacheOperation];
@@ -68,6 +69,7 @@ const ORDER: readonly CacheOperation[] = [
   CacheOperation.DEL,
   CacheOperation.KEYS,
   CacheOperation.DEL_PREFIX,
+  CacheOperation.TTL,
 ];
 
 /**
@@ -83,8 +85,8 @@ const ORDER: readonly CacheOperation[] = [
  * no `redact()` that could be written for it. The same reasoning `RedisMetrics`
  * gives.
  *
- * Five operations and no caller-chosen label, so there is nothing to cap: the
- * series count is five.
+ * Six operations and no caller-chosen label, so there is nothing to cap: the
+ * series count is six.
  *
  * Bound only when `metrics: true`.
  */
@@ -205,6 +207,10 @@ export class MeteredCacheStore extends CacheStore {
     return this.#time(CacheOperation.DEL_PREFIX, () =>
       this.inner.delByPrefix(prefix),
     );
+  }
+
+  override ttl(key: string): Promise<number | undefined> {
+    return this.#time(CacheOperation.TTL, () => this.inner.ttl(key));
   }
 
   async #time<T>(

@@ -3,7 +3,7 @@ import type { HttpApp } from '@dunx/http';
 import { testClient, type TestClient } from '@dunx/testing';
 import { createApp } from './main.js';
 
-/** `Cache.keys` and `Cache.delByPrefix` behind the catalog's prefix routes. */
+/** `Cache.keys`, `delByPrefix`, `invalidateTag` and `ttl` behind the catalog. */
 let app: HttpApp;
 let client: TestClient;
 
@@ -38,6 +38,29 @@ it('lists and evicts cached quotes by symbol prefix', async () => {
     `api/catalog/by-prefix/${tag}`,
   );
   expect(after.body.symbols).toEqual([]);
+});
+
+it("evicts a board by tag and reports a quote's ttl", async () => {
+  // A board is one letter, so the run's symbols share a fresh, unlikely one.
+  const board = String.fromCodePoint(0x4e00 + Math.floor(Math.random() * 999));
+  const symbols = [`${board}x`, `${board}y`];
+  await Promise.all(symbols.map((s) => client.json(`api/catalog/${s}`)));
+
+  const ttl = await client.json<{ ttl: number | null }>(
+    `api/catalog/ttl/${symbols[0]}`,
+  );
+  expect(ttl.body.ttl).toBeGreaterThan(0);
+
+  const evicted = await client.json<{ evicted: number }>(
+    `api/catalog/boards/${board}`,
+    { method: 'DELETE' },
+  );
+  expect(evicted.body.evicted).toBe(2);
+
+  const gone = await client.json<{ ttl: number | null }>(
+    `api/catalog/ttl/${symbols[0]}`,
+  );
+  expect(gone.body.ttl).toBeNull();
 });
 
 it('still reads a symbol named like a catalog route', async () => {

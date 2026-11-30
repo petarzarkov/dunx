@@ -68,8 +68,18 @@ export class MemoryCacheStore extends CacheStore {
     return Promise.resolve();
   }
 
+  /** An expired entry is dropped but answers `false`, as it was not live. */
   del(key: string): Promise<boolean> {
-    return Promise.resolve(this.#entries.delete(key));
+    const entry = this.#entries.get(key);
+    this.#entries.delete(key);
+    return Promise.resolve(entry !== undefined && entry.expiresAt > Date.now());
+  }
+
+  /** Does not touch recency. */
+  override ttl(key: string): Promise<number | undefined> {
+    const entry = this.#entries.get(key);
+    const left = entry === undefined ? 0 : entry.expiresAt - Date.now();
+    return Promise.resolve(left > 0 ? left : undefined);
   }
 
   /** A full pass over the Map, bounded by `max`. Does not touch recency. */

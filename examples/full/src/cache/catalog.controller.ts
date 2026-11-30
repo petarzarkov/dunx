@@ -14,10 +14,17 @@ const SymbolPrefix = z
 
 const byPrefix = { params: SymbolPrefix } as const;
 
+const Board = z
+  .object({ board: z.string().length(1) })
+  .meta({ id: 'QuoteBoard', description: 'The first letter of a symbol' });
+
+const byBoard = { params: Board } as const;
+
 /**
  * `Cache.wrap` behind read one, read it again, drop it. The second read of a
  * symbol leaves `loads` where it was. `/by-prefix/:prefix` lists and drops by
- * symbol prefix: two segments, so no symbol can be shadowed by it.
+ * symbol prefix, `/boards/:board` drops by tag and `/ttl/:symbol` reads a
+ * lifetime: two segments, so no symbol can be shadowed by any of them.
  */
 @Controller('catalog')
 export class CatalogController {
@@ -40,6 +47,20 @@ export class CatalogController {
     params,
   }: Input<typeof byPrefix>): Promise<{ evicted: number }> {
     return { evicted: await this.catalog.evictMatching(params.prefix) };
+  }
+
+  @Delete('/boards/:board', byBoard)
+  async evictBoard({
+    params,
+  }: Input<typeof byBoard>): Promise<{ evicted: number }> {
+    return { evicted: await this.catalog.evictBoard(params.board) };
+  }
+
+  @Get('/ttl/:symbol', oneQuote)
+  async expiresIn({
+    params,
+  }: Input<typeof oneQuote>): Promise<{ ttl: number | null }> {
+    return { ttl: (await this.catalog.expiresIn(params.symbol)) ?? null };
   }
 
   @Get('/:symbol', oneQuote)

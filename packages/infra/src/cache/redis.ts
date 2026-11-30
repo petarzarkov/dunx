@@ -18,14 +18,14 @@ export interface CacheRedis {
     options?: { readonly px?: number },
   ): Promise<string | null>;
   del(key: string): Promise<number>;
-  /** `SCAN` and `UNLINK`, through the raw escape hatch both clients share: their
+  /** `PTTL`, `SCAN` and `UNLINK`, through the raw escape hatch both clients share: their
    * typed `scan` signatures differ, so naming one would exclude the other. */
   send(command: string, args: string[]): Promise<unknown>;
 }
 
 /**
- * L2: `SET key value PX ttl`, `GET`, `DEL`, `SCAN` and `UNLINK`, over a connection the app already
- * owns. It opens none of its own and closes none, so it cannot hold the event loop
+ * L2: `SET key value PX ttl`, `GET`, `DEL`, `PTTL`, `SCAN` and `UNLINK`, over a
+ * connection the app already owns. It opens none of its own and closes none, so it cannot hold the event loop
  * open past shutdown.
  *
  * Values travel as JSON, so what comes back is a copy and anything
@@ -55,6 +55,13 @@ export class RedisCacheStore extends CacheStore {
 
   async del(key: string): Promise<boolean> {
     return (await this.redis.del(key)) > 0;
+  }
+
+  /** `PTTL`: `-2` is an absent key, `-1` one written without `PX`. */
+  override async ttl(key: string): Promise<number | undefined> {
+    const left = Number(await this.redis.send('PTTL', [key]));
+    if (left === -1) return Number.POSITIVE_INFINITY;
+    return left < 0 ? undefined : left;
   }
 
   /** `SCAN ... MATCH`, never `KEYS`, which blocks the server for the whole

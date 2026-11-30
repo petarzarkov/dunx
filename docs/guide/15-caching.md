@@ -27,14 +27,24 @@ export class AppModule {}
 
 ## The service
 
-| Method                  | Answers                                           |
-| ----------------------- | ------------------------------------------------- |
-| `get<V>(key)`           | the value, or `undefined`                         |
-| `set(key, value, ttl?)` | nothing; `ttl` falls back to the module's         |
-| `del(key)`              | whether a live entry was removed                  |
-| `wrap(key, load, ttl?)` | the cached value, or `load()` stored and returned |
-| `keys(pattern)`         | the keys matching a Redis glob, prefix stripped   |
-| `delByPrefix(prefix)`   | how many keys starting with `prefix` were removed |
+| Method                          | Answers                                              |
+| ------------------------------- | ---------------------------------------------------- |
+| `get<V>(key)`                   | the value, or `undefined`                            |
+| `getMany<V>(keys)`              | the values in input order, `undefined` per miss      |
+| `has(key)`, `hasMany(keys)`     | whether each key holds a live entry                  |
+| `set(key, value, ttl?)`         | nothing; `ttl` is milliseconds or `{ ttl, tags }`    |
+| `setMany(entries)`              | nothing; each entry is `{ key, value, ttl?, tags? }` |
+| `del(key)`                      | whether a live entry was removed                     |
+| `delMany(keys)`                 | how many of `keys` held a live entry                 |
+| `take(key)`, `takeMany(keys)`   | the value, with the entry removed                    |
+| `ttl(key)`                      | milliseconds left, or `undefined` for a miss         |
+| `wrap(key, load, ttl?)`         | the cached value, or `load()` stored and returned    |
+| `keys(pattern)`                 | the keys matching a Redis glob, prefix stripped      |
+| `delByPrefix(prefix)`           | how many keys starting with `prefix` were removed    |
+| `clear()`                       | how many keys the cache's namespace held             |
+| `invalidateTag(tag)`            | how many entries written with `tag` were removed     |
+| `invalidateTags(tags)`          | the same for any of `tags`, each entry once          |
+| `keysByTag(tag)`, `tagsOf(key)` | the tag index, for tests and debugging               |
 
 Every lifetime is in milliseconds. `prefix` is prepended to every key with a `:`,
 so two apps can share one Redis without reading each other's entries.
@@ -65,7 +75,8 @@ keyspace. It pages with `SCAN ... COUNT 500` and removes each page with one
 the scan runs may or may not be included.
 
 `delByPrefix('')` clears the cache's own namespace. With no module `prefix` it
-would match every key in the store, so it is refused.
+would match every key in the store, so it is refused. `clear()` is the explicit
+form, and with no module `prefix` it does empty the whole store.
 
 `TieredCacheStore` lists the union of both tiers and removes from both,
 resolving the number of distinct keys removed. L1 is not a subset of L2, so with
@@ -75,6 +86,44 @@ A `set` still writing L2 when a `del` or `delByPrefix` lands does not then write
 L1, so the delete is the final state in both tiers. A `CacheStore` written before these
 existed still compiles: `keys` throws until it is overridden, and `delByPrefix`
 defaults to `keys` then `del` per key.
+
+## Tags
+
+A tag groups entries that are invalidated together and share no key prefix:
+
+```ts
+await cache.set(`menu:${tenant}:${role}`, menu, {
+  ttl: 300_000,
+  tags: [`tenant:${tenant}`, `role:${role}`],
+});
+await cache.wrap(key, load, { tags: [`tenant:${tenant}`] });
+
+await cache.invalidateTag(`role:${role}`);
+```
+
+Each tagged write also stores one empty marker per tag, under
+`__dunx_tag:<tag>:<key>` below the module `prefix`, with the entry's lifetime.
+The index expires with the entries it points at and lives where they do, so in
+Redis every node sees the same tags. `keys()` leaves the markers out, and a key
+starting with `__dunx_tag:` is refused.
+
+`invalidateTag` lists a tag's markers with `SCAN`, deletes the entries, then the
+markers it found, so a tagged `set` overlapping it keeps its marker. A `wrap` in
+the same process loading a value with that tag does not store it; one on another
+node does, as with `del`.
+
+Tags belong to the write that named them. A later `set` of the same key without
+them does not untag it until the first write's lifetime ends, so an invalidation
+in that window also removes the newer value.
+
+A bounded `MemoryCacheStore` evicts the least recently used key, and a marker is
+never read, so under eviction pressure a marker can go before the entry it
+points at, which an invalidation then misses. Size `max` with headroom for one
+marker per tag per entry.
+
+`take` is a `get` then a `del`, not one atomic command: two callers racing on a
+key can both receive the value. `has` is a read, so it counts as a hit or a miss
+in the metrics.
 
 ## Single flight
 
@@ -130,11 +179,12 @@ a `Map` comes back as `{}`. `MemoryCacheStore` stores the value by reference, so
 reader that mutates what it got back changes what the next reader gets.
 
 `TieredCacheStore` answers from L1 when it can, copies an L2 hit into L1 for
-`local.ttl` (falling back to the constructor's `ttl`, which defaults to 30,000 ms),
-and writes and deletes through to both. Set `local.ttl` and `remote.ttl` to give
-writes different lifetimes; either one falls back to the shared lifetime passed
-to `set` or `wrap`. A tier with `enabled: false` is skipped for reads, writes
-and deletes.
+`local.ttl` (falling back to the constructor's `ttl`, which defaults to 30,000 ms,
+and capped at what the L2 copy has left), and writes and deletes through to both.
+
+Set `local.ttl` and `remote.ttl` to give writes different lifetimes; either one
+falls back to the shared lifetime passed to `set` or `wrap`. A tier with
+`enabled: false` is skipped for reads, writes and deletes.
 
 ## What two nodes see
 
@@ -143,7 +193,7 @@ every other node keeps serving its own L1 copy until its entry expires.
 
 Set `local.ttl` to bound that lifetime for both writes and L2 hits promoted into
 L1. Without it, writes use the lifetime passed to `set` or `wrap`, while promoted
-entries use the constructor's `ttl`.
+entries use the constructor's `ttl`. A promoted entry never outlives its L2 copy.
 
 Give a route that can tolerate no local staleness a `RedisCacheStore` with no L1
 in front of it.

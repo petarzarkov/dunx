@@ -51,6 +51,21 @@ export abstract class CacheStore {
   }
 
   /**
+   * Milliseconds left on a live key, `Infinity` for one stored without a
+   * lifetime, `undefined` for one that is absent or expired.
+   *
+   * Not abstract, for the same reason as {@link keys}.
+   */
+  ttl(_key: string): Promise<number | undefined> {
+    return Promise.reject(
+      new AppError(
+        `${this.constructor.name} does not implement ttl(). Override ttl() on ` +
+          'the store.',
+      ),
+    );
+  }
+
+  /**
    * Removes every key that starts with `prefix`, taken literally: a `*` in it is
    * a `*`, not a wildcard. Resolves the number removed.
    *

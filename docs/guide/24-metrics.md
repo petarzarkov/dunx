@@ -175,7 +175,7 @@ the text is truncated, so a long literal is never left half in the snapshot.
 }
 ```
 
-Five operations - `get`, `set`, `del`, `keys`, `delByPrefix` - always in that
+Six operations - `get`, `set`, `del`, `keys`, `delByPrefix`, `ttl` - always in that
 order, and only the ones that have run. `hitRate` is `hits / (hits + misses)`, and `0` before the first
 read.
 
@@ -222,7 +222,7 @@ There is no `slowest` field, for the reason `RedisMetrics` has none. A cache key
 is application data, and the snapshot is served over the dashboard's stats
 endpoint.
 
-There is no caller-chosen label either, so the series count is five and nothing
+There is no caller-chosen label either, so the series count is six and nothing
 here is capped.
 
 ## Reading Redis commands
