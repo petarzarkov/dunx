@@ -40,9 +40,14 @@ export class FakeRedis implements CacheRedis {
     return Promise.resolve(this.entries.delete(key) ? 1 : 0);
   }
 
-  /** `SCAN cursor MATCH p COUNT n` and `UNLINK ...keys`; nothing else. */
+  /** `PTTL key`, `SCAN cursor MATCH p COUNT n` and `UNLINK ...keys`. */
   send(command: string, args: string[]): Promise<unknown> {
     this.commands.push({ command, args });
+    if (command === 'PTTL') {
+      const held = this.entries.get(args[0] ?? '');
+      const left = held === undefined ? 0 : held.expiresAt - Date.now();
+      return Promise.resolve(left > 0 ? left : -2);
+    }
     if (command === 'UNLINK') {
       return Promise.resolve(
         args.filter((key) => this.entries.delete(key)).length,

@@ -72,6 +72,13 @@ export class MemoryCacheStore extends CacheStore {
     return Promise.resolve(this.#entries.delete(key));
   }
 
+  /** Does not touch recency. */
+  override ttl(key: string): Promise<number | undefined> {
+    const entry = this.#entries.get(key);
+    const left = entry === undefined ? 0 : entry.expiresAt - Date.now();
+    return Promise.resolve(left > 0 ? left : undefined);
+  }
+
   /** A full pass over the Map, bounded by `max`. Does not touch recency. */
   override keys(pattern: string): Promise<string[]> {
     const matches = patternMatcher(pattern);

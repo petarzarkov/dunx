@@ -87,6 +87,11 @@ export class DegradingCacheStore extends CacheStore {
     return this.#attempt(() => this.inner.keys(pattern), []);
   }
 
+  /** `undefined`, the same answer as an absent key. */
+  override ttl(key: string): Promise<number | undefined> {
+    return this.#attempt(() => this.inner.ttl(key), undefined);
+  }
+
   /** `0`. The entries are still there and expire on their own lifetimes. */
   override delByPrefix(prefix: string): Promise<number> {
     return this.#attempt(() => this.inner.delByPrefix(prefix), 0);

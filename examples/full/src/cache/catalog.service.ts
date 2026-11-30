@@ -17,8 +17,21 @@ export class Catalog {
     return this.#loads;
   }
 
+  /** Tagged by board, the symbol's first letter, so one board drops at once. */
   quote(symbol: string): Promise<Quote> {
-    return this.cache.wrap(`quote:${symbol}`, () => this.#load(symbol));
+    return this.cache.wrap(`quote:${symbol}`, () => this.#load(symbol), {
+      tags: [`board:${symbol.charAt(0)}`],
+    });
+  }
+
+  /** Milliseconds before a cached quote expires, or `undefined` if none is. */
+  expiresIn(symbol: string): Promise<number | undefined> {
+    return this.cache.ttl(`quote:${symbol}`);
+  }
+
+  /** Every quote on `board`, whatever its key, across both tiers. */
+  evictBoard(board: string): Promise<number> {
+    return this.cache.invalidateTag(`board:${board}`);
   }
 
   /** Symbols cached under `prefix`, found with `SCAN` rather than `KEYS`. */

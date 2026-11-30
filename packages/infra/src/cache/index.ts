@@ -1,4 +1,4 @@
-export { Cache } from './cache.js';
+export { Cache, type CacheEntry, type CacheSetOptions } from './cache.js';
 export { DegradingCacheStore, type DegradingCacheInit } from './degrading.js';
 export { MemoryCacheStore, type MemoryCacheInit } from './memory.js';
 export {

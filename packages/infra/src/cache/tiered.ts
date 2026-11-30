@@ -145,6 +145,14 @@ export class TieredCacheStore extends CacheStore {
     return near || far;
   }
 
+  /** L2's when it holds the key, since a promoted L1 copy carries the promotion
+   * ttl rather than what is left of the original; L1's otherwise. */
+  override async ttl(key: string): Promise<number | undefined> {
+    const far = this.#remoteEnabled ? await this.l2.ttl(key) : undefined;
+    if (far !== undefined || !this.#localEnabled) return far;
+    return this.l1.ttl(key);
+  }
+
   /** The union of both tiers, each key once. */
   override async keys(pattern: string): Promise<string[]> {
     const [near, far] = await Promise.all([

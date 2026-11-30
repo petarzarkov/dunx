@@ -27,14 +27,24 @@ export class AppModule {}
 
 ## The service
 
-| Method                  | Answers                                           |
-| ----------------------- | ------------------------------------------------- |
-| `get<V>(key)`           | the value, or `undefined`                         |
-| `set(key, value, ttl?)` | nothing; `ttl` falls back to the module's         |
-| `del(key)`              | whether a live entry was removed                  |
-| `wrap(key, load, ttl?)` | the cached value, or `load()` stored and returned |
-| `keys(pattern)`         | the keys matching a Redis glob, prefix stripped   |
-| `delByPrefix(prefix)`   | how many keys starting with `prefix` were removed |
+| Method                          | Answers                                              |
+| ------------------------------- | ---------------------------------------------------- |
+| `get<V>(key)`                   | the value, or `undefined`                            |
+| `getMany<V>(keys)`              | the values in input order, `undefined` per miss      |
+| `has(key)`, `hasMany(keys)`     | whether each key holds a live entry                  |
+| `set(key, value, ttl?)`         | nothing; `ttl` is milliseconds or `{ ttl, tags }`    |
+| `setMany(entries)`              | nothing; each entry is `{ key, value, ttl?, tags? }` |
+| `del(key)`                      | whether a live entry was removed                     |
+| `delMany(keys)`                 | how many of `keys` held a live entry                 |
+| `take(key)`, `takeMany(keys)`   | the value, with the entry removed                    |
+| `ttl(key)`                      | milliseconds left, or `undefined` for a miss         |
+| `wrap(key, load, ttl?)`         | the cached value, or `load()` stored and returned    |
+| `keys(pattern)`                 | the keys matching a Redis glob, prefix stripped      |
+| `delByPrefix(prefix)`           | how many keys starting with `prefix` were removed    |
+| `clear()`                       | how many keys the cache's namespace held             |
+| `invalidateTag(tag)`            | how many entries written with `tag` were removed     |
+| `invalidateTags(tags)`          | the same for any of `tags`, each entry once          |
+| `keysByTag(tag)`, `tagsOf(key)` | the tag index, for tests and debugging               |
 
 Every lifetime is in milliseconds. `prefix` is prepended to every key with a `:`,
 so two apps can share one Redis without reading each other's entries.
@@ -65,7 +75,8 @@ keyspace. It pages with `SCAN ... COUNT 500` and removes each page with one
 the scan runs may or may not be included.
 
 `delByPrefix('')` clears the cache's own namespace. With no module `prefix` it
-would match every key in the store, so it is refused.
+would match every key in the store, so it is refused. `clear()` is the explicit
+form, and with no module `prefix` it does empty the whole store.
 
 `TieredCacheStore` lists the union of both tiers and removes from both,
 resolving the number of distinct keys removed. L1 is not a subset of L2, so with
@@ -75,6 +86,36 @@ A `set` still writing L2 when a `del` or `delByPrefix` lands does not then write
 L1, so the delete is the final state in both tiers. A `CacheStore` written before these
 existed still compiles: `keys` throws until it is overridden, and `delByPrefix`
 defaults to `keys` then `del` per key.
+
+## Tags
+
+A tag groups entries that are invalidated together and share no key prefix:
+
+```ts
+await cache.set(`menu:${tenant}:${role}`, menu, {
+  ttl: 300_000,
+  tags: [`tenant:${tenant}`, `role:${role}`],
+});
+await cache.wrap(key, load, { tags: [`tenant:${tenant}`] });
+
+await cache.invalidateTag(`role:${role}`);
+```
+
+Each tagged write also stores one empty marker per tag, under
+`__dunx_tag:<tag>:<key>` below the module `prefix`, with the entry's lifetime.
+The index expires with the entries it points at and lives where they do, so in
+Redis every node sees the same tags. `keys()` leaves the markers out.
+
+`invalidateTag` lists a tag's markers with `SCAN`, deletes the entries, then the
+markers. A `wrap` loading a value with that tag does not store it.
+
+Tags belong to the write that named them. A later `set` of the same key without
+them does not untag it until the first write's lifetime ends, so an invalidation
+in that window also removes the newer value.
+
+`take` is a `get` then a `del`, not one atomic command: two callers racing on a
+key can both receive the value. `has` is a read, so it counts as a hit or a miss
+in the metrics.
 
 ## Single flight
 
