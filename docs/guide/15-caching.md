@@ -104,7 +104,8 @@ await cache.invalidateTag(`role:${role}`);
 Each tagged write also stores one empty marker per tag, under
 `__dunx_tag:<tag>:<key>` below the module `prefix`, with the entry's lifetime.
 The index expires with the entries it points at and lives where they do, so in
-Redis every node sees the same tags. `keys()` leaves the markers out.
+Redis every node sees the same tags. `keys()` leaves the markers out, and a key
+starting with `__dunx_tag:` is refused.
 
 `invalidateTag` lists a tag's markers with `SCAN`, deletes the entries, then the
 markers. A `wrap` loading a value with that tag does not store it.

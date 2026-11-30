@@ -50,6 +50,37 @@ describe.each(STORES)('Cache over %s', (_name, make) => {
     expect(await cache.has('a')).toBe(false);
   });
 
+  it('keeps the last entry of a key given twice to setMany', async () => {
+    const { cache } = cacheOver();
+    await cache.setMany([
+      { key: 'x', value: 'first', tags: ['a'] },
+      { key: 'x', value: 'second' },
+    ]);
+    expect(await cache.get('x')).toBe('second');
+    expect(await cache.keysByTag('a')).toEqual([]);
+  });
+
+  it('refuses keys under the tag marker root', async () => {
+    const { cache } = cacheOver('app');
+    await expect(cache.set('__dunx_tag:report', 1)).rejects.toThrow(AppError);
+    await expect(cache.wrap('__dunx_tag:x', () => 1)).rejects.toThrow(AppError);
+    await expect(cache.delByPrefix('__dunx_tag:')).rejects.toThrow(AppError);
+  });
+
+  it('keeps tag markers through a prefix that also starts the marker root', async () => {
+    const { cache } = cacheOver('app');
+    await cache.set('_private', 1);
+    await cache.set('k', 2, { tags: ['t'] });
+    const { promise, resolve } = Promise.withResolvers<number>();
+    const loading = cache.wrap('_loading', () => promise);
+    await Bun.sleep(1);
+    expect(await cache.delByPrefix('_')).toBe(1);
+    resolve(3);
+    expect(await loading).toBe(3);
+    expect(await cache.has('_loading')).toBe(false);
+    expect(await cache.keysByTag('t')).toEqual(['k']);
+  });
+
   it('takes a value and removes it', async () => {
     const { cache } = cacheOver();
     await cache.setMany([

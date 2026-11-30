@@ -29,6 +29,16 @@ const tagPrefix = (tag: string): string =>
 const setOptions = (ttl?: number | CacheSetOptions): CacheSetOptions =>
   typeof ttl === 'number' ? { ttl } : (ttl ?? {});
 
+/** A key under {@link TAG_ROOT} would be hidden from `keys()` and dropped by
+ * an invalidation, so it is refused rather than stored. */
+const reserved = (key: string): AppError | undefined =>
+  key.startsWith(TAG_ROOT)
+    ? new AppError(
+        `Cache key "${key}" starts with "${TAG_ROOT}", which is reserved for ` +
+          'tag markers. Choose another key.',
+      )
+    : undefined;
+
 /**
  * The injected service. `get`, `set` and `del` are the store behind the
  * configured prefix; `wrap` is read-through with one load per key in flight.
@@ -67,14 +77,21 @@ export class Cache {
    * them does not untag it until the first write's lifetime ends.
    */
   set<V>(key: string, value: V, ttl?: number | CacheSetOptions): Promise<void> {
+    const refused = reserved(key);
+    if (refused !== undefined) return Promise.reject(refused);
     const stored = this.options.keyFor(key);
     this.#supersede(stored);
     return this.#write(key, value, setOptions(ttl));
   }
 
+  /** A key given twice keeps its last entry: the writes run concurrently, and
+   * no store promises they land in the order they were sent. */
   async setMany(entries: readonly CacheEntry[]): Promise<void> {
+    const last = new Map(entries.map((entry) => [entry.key, entry]));
     await Promise.all(
-      entries.map(({ key, value, ...rest }) => this.set(key, value, rest)),
+      [...last.values()].map(({ key, value, ...rest }) =>
+        this.set(key, value, rest),
+      ),
     );
   }
 
@@ -148,6 +165,13 @@ export class Cache {
         ),
       );
     }
+    const refused = reserved(prefix);
+    if (refused !== undefined) return Promise.reject(refused);
+    // `_` or `__d` would reach the tag markers too, so only the cache's own keys
+    // under it go, one `del` each. Rare enough not to need a batched path.
+    if (prefix !== '' && TAG_ROOT.startsWith(prefix)) {
+      return this.#dropListed(prefix);
+    }
     return this.#dropPrefix(this.options.keyFor(prefix));
   }
 
@@ -176,12 +200,12 @@ export class Cache {
       if (held.some((tag) => wanted.has(tag))) this.#superseded.add(stored);
     }
     const tagged = await Promise.all(tags.map((tag) => this.keysByTag(tag)));
-    const removed = await this.delMany([...new Set(tagged.flat())]);
-    await Promise.all(
-      tags.map((tag) =>
+    const [removed] = await Promise.all([
+      this.delMany([...new Set(tagged.flat())]),
+      ...tags.map((tag) =>
         this.options.store.delByPrefix(this.options.keyFor(tagPrefix(tag))),
       ),
-    );
+    ]);
     return removed;
   }
 
@@ -236,6 +260,8 @@ export class Cache {
     const running = this.#inflight.get(stored);
     if (running !== undefined) return (await running) as V;
 
+    const refused = reserved(key);
+    if (refused !== undefined) throw refused;
     const options = setOptions(ttl);
     const started = this.#read(key, stored, load, options);
     this.#inflight.set(stored, started);
@@ -263,6 +289,14 @@ export class Cache {
       if (key.startsWith(stored)) this.#superseded.add(key);
     }
     return this.options.store.delByPrefix(stored);
+  }
+
+  async #dropListed(prefix: string): Promise<number> {
+    for (const key of this.#inflight.keys()) {
+      if (key.startsWith(this.options.keyFor(prefix)))
+        this.#superseded.add(key);
+    }
+    return this.delMany(await this.keys(`${escapePattern(prefix)}*`));
   }
 
   async #write<V>(
