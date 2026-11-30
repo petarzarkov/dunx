@@ -47,7 +47,7 @@ it("evicts a board by tag and reports a quote's ttl", async () => {
   await Promise.all(symbols.map((s) => client.json(`api/catalog/${s}`)));
 
   const ttl = await client.json<{ ttl: number | null }>(
-    `api/catalog/${symbols[0]}/ttl`,
+    `api/catalog/ttl/${symbols[0]}`,
   );
   expect(ttl.body.ttl).toBeGreaterThan(0);
 
@@ -58,7 +58,7 @@ it("evicts a board by tag and reports a quote's ttl", async () => {
   expect(evicted.body.evicted).toBe(2);
 
   const gone = await client.json<{ ttl: number | null }>(
-    `api/catalog/${symbols[0]}/ttl`,
+    `api/catalog/ttl/${symbols[0]}`,
   );
   expect(gone.body.ttl).toBeNull();
 });

@@ -200,6 +200,28 @@ describe.each(STORES)('Cache over %s', (_name, make) => {
   });
 });
 
+describe('Cache.invalidateTags overlapping a write', () => {
+  it('keeps a marker written after its scan', async () => {
+    let during: (() => Promise<void>) | undefined;
+    class Paused extends MemoryCacheStore {
+      override async keys(pattern: string): Promise<string[]> {
+        const found = await super.keys(pattern);
+        const run = during;
+        during = undefined;
+        await run?.();
+        return found;
+      }
+    }
+    const cache = new Cache(new CacheOptions({ store: new Paused() }));
+    await cache.set('early', 1, { tags: ['t'] });
+    during = () => cache.set('late', 2, { tags: ['t'] });
+
+    expect(await cache.invalidateTag('t')).toBe(1);
+    expect(await cache.get('late')).toBe(2);
+    expect(await cache.keysByTag('t')).toEqual(['late']);
+  });
+});
+
 describe('CacheStore.ttl', () => {
   it('rejects on a store that does not override it', async () => {
     class LegacyStore extends CacheStore {
@@ -242,6 +264,27 @@ describe('CacheStore.ttl', () => {
       remote: { enabled: false },
     });
     expect(await remoteOff.ttl('k')).toBeLessThan(6_000);
+  });
+
+  it('caps an L1 promotion at what the L2 copy has left', async () => {
+    const l1 = new MemoryCacheStore();
+    const l2 = new MemoryCacheStore();
+    await l2.set('k', 1, 1_000);
+    expect(await new TieredCacheStore(l1, l2).get('k')).toBe(1);
+    expect(await l1.ttl('k')).toBeLessThanOrEqual(1_000);
+  });
+
+  it('promotes for the configured lifetime when L2 has no ttl()', async () => {
+    class Legacy extends MemoryCacheStore {
+      override ttl(): Promise<number | undefined> {
+        return Promise.reject(new AppError('no ttl'));
+      }
+    }
+    const l1 = new MemoryCacheStore();
+    const l2 = new Legacy();
+    await l2.set('k', 1, 1_000);
+    expect(await new TieredCacheStore(l1, l2).get('k')).toBe(1);
+    expect(await l1.ttl('k')).toBeGreaterThan(20_000);
   });
 
   it('is timed by MeteredCacheStore and swallowed by DegradingCacheStore', async () => {

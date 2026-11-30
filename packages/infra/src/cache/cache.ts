@@ -190,21 +190,29 @@ export class Cache {
   }
 
   /**
-   * Removes every entry written with any of `tags`, then the tags' markers, and
-   * resolves how many entries went. One `SCAN` per tag on Redis. A `wrap` loading
-   * a value with one of these tags does not store it.
+   * Removes every entry written with any of `tags`, and the markers that led to
+   * them, and resolves how many entries went. One `SCAN` per tag on Redis. A
+   * marker written after the scan is kept, so a tagged `set` overlapping this
+   * stays findable by its tag. A `wrap` loading a value with one of these tags in
+   * this process does not store it.
    */
   async invalidateTags(tags: readonly string[]): Promise<number> {
     const wanted = new Set(tags);
     for (const [stored, held] of this.#inflightTags) {
       if (held.some((tag) => wanted.has(tag))) this.#superseded.add(stored);
     }
-    const tagged = await Promise.all(tags.map((tag) => this.keysByTag(tag)));
+    const { store } = this.options;
+    const markers = (
+      await Promise.all(
+        tags.map((tag) =>
+          store.keys(`${escapePattern(this.options.keyFor(tagPrefix(tag)))}*`),
+        ),
+      )
+    ).flat();
+    const keys = new Set(markers.map((marker) => this.#taggedKey(marker)));
     const [removed] = await Promise.all([
-      this.delMany([...new Set(tagged.flat())]),
-      ...tags.map((tag) =>
-        this.options.store.delByPrefix(this.options.keyFor(tagPrefix(tag))),
-      ),
+      this.delMany([...keys]),
+      ...markers.map((marker) => store.del(marker)),
     ]);
     return removed;
   }
@@ -217,7 +225,7 @@ export class Cache {
   async keysByTag(tag: string): Promise<string[]> {
     const marker = this.options.keyFor(tagPrefix(tag));
     const found = await this.options.store.keys(`${escapePattern(marker)}*`);
-    return found.map((key) => key.slice(marker.length));
+    return found.map((key) => this.#taggedKey(key));
   }
 
   /** The tags `key` was written with, in no particular order. A full scan of the
@@ -289,6 +297,12 @@ export class Cache {
       if (key.startsWith(stored)) this.#superseded.add(key);
     }
     return this.options.store.delByPrefix(stored);
+  }
+
+  /** The key a stored marker points at: past the root, the encoded tag and `:`. */
+  #taggedKey(marker: string): string {
+    const rest = marker.slice(this.options.keyFor(TAG_ROOT).length);
+    return rest.slice(rest.indexOf(':') + 1);
   }
 
   async #dropListed(prefix: string): Promise<number> {

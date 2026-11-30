@@ -23,8 +23,8 @@ const byBoard = { params: Board } as const;
 /**
  * `Cache.wrap` behind read one, read it again, drop it. The second read of a
  * symbol leaves `loads` where it was. `/by-prefix/:prefix` lists and drops by
- * symbol prefix, `/boards/:board` drops by tag: two segments, so no symbol can
- * be shadowed by either.
+ * symbol prefix, `/boards/:board` drops by tag and `/ttl/:symbol` reads a
+ * lifetime: two segments, so no symbol can be shadowed by any of them.
  */
 @Controller('catalog')
 export class CatalogController {
@@ -56,7 +56,7 @@ export class CatalogController {
     return { evicted: await this.catalog.evictBoard(params.board) };
   }
 
-  @Get('/:symbol/ttl', oneQuote)
+  @Get('/ttl/:symbol', oneQuote)
   async expiresIn({
     params,
   }: Input<typeof oneQuote>): Promise<{ ttl: number | null }> {

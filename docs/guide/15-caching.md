@@ -108,7 +108,9 @@ Redis every node sees the same tags. `keys()` leaves the markers out, and a key
 starting with `__dunx_tag:` is refused.
 
 `invalidateTag` lists a tag's markers with `SCAN`, deletes the entries, then the
-markers. A `wrap` loading a value with that tag does not store it.
+markers it found, so a tagged `set` overlapping it keeps its marker. A `wrap` in
+the same process loading a value with that tag does not store it; one on another
+node does, as with `del`.
 
 Tags belong to the write that named them. A later `set` of the same key without
 them does not untag it until the first write's lifetime ends, so an invalidation
@@ -172,11 +174,12 @@ a `Map` comes back as `{}`. `MemoryCacheStore` stores the value by reference, so
 reader that mutates what it got back changes what the next reader gets.
 
 `TieredCacheStore` answers from L1 when it can, copies an L2 hit into L1 for
-`local.ttl` (falling back to the constructor's `ttl`, which defaults to 30,000 ms),
-and writes and deletes through to both. Set `local.ttl` and `remote.ttl` to give
-writes different lifetimes; either one falls back to the shared lifetime passed
-to `set` or `wrap`. A tier with `enabled: false` is skipped for reads, writes
-and deletes.
+`local.ttl` (falling back to the constructor's `ttl`, which defaults to 30,000 ms,
+and capped at what the L2 copy has left), and writes and deletes through to both.
+
+Set `local.ttl` and `remote.ttl` to give writes different lifetimes; either one
+falls back to the shared lifetime passed to `set` or `wrap`. A tier with
+`enabled: false` is skipped for reads, writes and deletes.
 
 ## What two nodes see
 
@@ -185,7 +188,7 @@ every other node keeps serving its own L1 copy until its entry expires.
 
 Set `local.ttl` to bound that lifetime for both writes and L2 hits promoted into
 L1. Without it, writes use the lifetime passed to `set` or `wrap`, while promoted
-entries use the constructor's `ttl`.
+entries use the constructor's `ttl`. A promoted entry never outlives its L2 copy.
 
 Give a route that can tolerate no local staleness a `RedisCacheStore` with no L1
 in front of it.
