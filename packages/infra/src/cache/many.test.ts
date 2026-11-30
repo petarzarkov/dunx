@@ -222,6 +222,17 @@ describe('Cache.invalidateTags overlapping a write', () => {
   });
 });
 
+describe('MemoryCacheStore.del', () => {
+  it('drops an expired entry without counting it as removed', async () => {
+    const store = new MemoryCacheStore();
+    await store.set('k', 1, 5);
+    await Bun.sleep(20);
+    expect(store.size).toBe(1);
+    expect(await store.del('k')).toBe(false);
+    expect(store.size).toBe(0);
+  });
+});
+
 describe('CacheStore.ttl', () => {
   it('rejects on a store that does not override it', async () => {
     class LegacyStore extends CacheStore {

@@ -68,8 +68,11 @@ export class MemoryCacheStore extends CacheStore {
     return Promise.resolve();
   }
 
+  /** An expired entry is dropped but answers `false`, as it was not live. */
   del(key: string): Promise<boolean> {
-    return Promise.resolve(this.#entries.delete(key));
+    const entry = this.#entries.get(key);
+    this.#entries.delete(key);
+    return Promise.resolve(entry !== undefined && entry.expiresAt > Date.now());
   }
 
   /** Does not touch recency. */

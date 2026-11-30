@@ -116,6 +116,11 @@ Tags belong to the write that named them. A later `set` of the same key without
 them does not untag it until the first write's lifetime ends, so an invalidation
 in that window also removes the newer value.
 
+A bounded `MemoryCacheStore` evicts the least recently used key, and a marker is
+never read, so under eviction pressure a marker can go before the entry it
+points at, which an invalidation then misses. Size `max` with headroom for one
+marker per tag per entry.
+
 `take` is a `get` then a `del`, not one atomic command: two callers racing on a
 key can both receive the value. `has` is a read, so it counts as a hit or a miss
 in the metrics.
