@@ -22,18 +22,22 @@ const RAMP: readonly string[] = [
   '#357788',
 ];
 
-const MUTED = '#8a8f98';
+const RESET = '\u001b[0m';
+const tone = (hex: string): string => Bun.color(hex, 'ansi-256') ?? '';
+const TONES: readonly string[] = RAMP.map(tone);
+const MUTED = tone('#8a8f98');
 const INDENT = '  ';
 
 /**
  * What `AppFactory.create(root, { banner })` prints before it builds the graph.
  *
  * `true` draws the logo with the Bun version under it; a string is printed as
- * given, so an app with its own art reads it from a file:
- * `{ banner: await Bun.file('banner.txt').text() }`. Only the logo is coloured,
- * and only when `Bun.enableANSIColors` is true, which is false under `NO_COLOR`
- * and for a non-TTY. `'ansi-256'` pins the encoding so the bytes are the same
- * on every machine.
+ * given, less its trailing whitespace, so an app with its own art reads it from
+ * a file: `{ banner: await Bun.file('banner.txt').text() }`. A blank string
+ * renders as `''`, which `AppFactory` prints nothing for. Only the logo is
+ * coloured, and only when `Bun.enableANSIColors` is true, which is false under
+ * `NO_COLOR` and for a non-TTY. `'ansi-256'` pins the encoding so the bytes are
+ * the same on every machine.
  */
 export class Banner {
   readonly #colour: boolean;
@@ -43,17 +47,16 @@ export class Banner {
   }
 
   render(text?: string): string {
-    if (text !== undefined) return text.replace(/\n+$/, '');
+    if (text !== undefined) return text.trimEnd();
     return [
       '',
-      ...LOGO.map((row, at) => INDENT + this.#paint(RAMP[at] ?? MUTED, row)),
+      ...LOGO.map((row, at) => INDENT + this.#paint(TONES[at] ?? MUTED, row)),
       INDENT + this.#paint(MUTED, `Bun ${Bun.version}`),
       '',
     ].join('\n');
   }
 
-  #paint(hex: string, text: string): string {
-    if (!this.#colour) return text;
-    return `${Bun.color(hex, 'ansi-256') ?? ''}${text}\u001b[0m`;
+  #paint(code: string, text: string): string {
+    return this.#colour ? `${code}${text}${RESET}` : text;
   }
 }

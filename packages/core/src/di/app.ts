@@ -246,7 +246,8 @@ export class AppFactory {
   static async create(root: ModuleRef, options: AppOptions = {}): Promise<App> {
     if (options.banner !== undefined && options.banner !== false) {
       const text = options.banner === true ? undefined : options.banner;
-      console.log(new Banner().render(text));
+      const banner = new Banner().render(text);
+      if (banner !== '') console.log(banner);
     }
     // Before the graph, because every token in it is a class and a second copy
     // of core makes class identity meaningless.

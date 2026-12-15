@@ -20,6 +20,10 @@ describe('Banner', () => {
     expect(new Banner(true).render('my-api\n\n')).toBe('my-api');
   });
 
+  it('drops the trailing CRLF of a file saved on Windows', () => {
+    expect(new Banner(false).render('my-api\r\n\r\n')).toBe('my-api');
+  });
+
   it('colours the logo only when colour is on', () => {
     expect(new Banner(true).render()).toContain(CSI);
     expect(new Banner(false).render()).not.toContain(CSI);
@@ -45,5 +49,10 @@ describe('AppFactory.create({ banner })', () => {
       await AppFactory.create(EmptyModule, { banner: 'my-api' })
     ).shutdown();
     expect(log.mock.calls[1]?.[0]).toBe('my-api');
+  });
+
+  it('prints nothing for a blank string, such as an empty banner.txt', async () => {
+    await (await AppFactory.create(EmptyModule, { banner: '\n' })).shutdown();
+    expect(log).not.toHaveBeenCalled();
   });
 });
