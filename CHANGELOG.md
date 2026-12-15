@@ -4,6 +4,28 @@ Every release, newest first. Written by `bun run version` from the commits in th
 release range. Every @dunx package shares one version and ships together, so a
 release covers all of them.
 
+## 3.10.8 - 2026-12-15
+
+Startup banner, cache batch operations, ttl and tags
+
+AppFactory.create({ banner }) and HttpFactory.create({ banner }) print the dunx
+logo and Bun version, or given text, to stdout before boot; off by default.
+Cache gains batch reads and writes, has, take, clear, ttl and tag invalidation,
+with fixes to tag markers during invalidation and L1 promotion capped at the L2
+lifetime.
+
+### Features
+
+- **core**: print a startup banner with AppFactory.create({ banner }) ([`d126c78`](https://github.com/petarzarkov/dunx/commit/d126c78d8da4fcb4bfa175ed7fc4b021ace753ab))
+- **cache**: batch reads and writes, has, take, clear, ttl and tags ([`9f4c97d`](https://github.com/petarzarkov/dunx/commit/9f4c97d0a62427a7bae099d8e65973c5f53b558b))
+
+### Fixes
+
+- **core**: print no banner for a blank string, drop a CRLF tail, colour once ([`ad1fdfb`](https://github.com/petarzarkov/dunx/commit/ad1fdfbbce76d9abd7af85245fbb50dd1b10e658))
+- **cache**: an expired memory entry is not counted as deleted; document marker eviction ([`79ca82a`](https://github.com/petarzarkov/dunx/commit/79ca82a788c2e32520e5798bb04459d0933314f7))
+- **cache**: keep markers written during an invalidation, cap L1 promotion at the L2 lifetime ([`a43c97e`](https://github.com/petarzarkov/dunx/commit/a43c97e444b7fb389290960c588d1950efe96d90))
+- **cache**: reserve the tag marker root, dedupe setMany, invalidate in parallel ([`52c658c`](https://github.com/petarzarkov/dunx/commit/52c658c455cc4bbd7ae07b7c7bc282bbbb36b158))
+
 ## 3.10.7 - 2026-11-28
 
 Cache key listing and prefix deletion, Bun 1.4.5, latest dependencies
