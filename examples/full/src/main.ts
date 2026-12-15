@@ -126,6 +126,9 @@ export const createApp = async (): Promise<HttpApp> => {
        * `binaryType` is server-wide and selects what a *binary* frame is, so
        * chat's JSON text is unaffected and `TelemetryGateway` gets Blobs.
        */
+      // The logo on stdout before boot, when this file is what `bun start` runs
+      // rather than a test importing `createApp`.
+      banner: import.meta.main,
       websocket: { idleTimeout: 30, binaryType: 'blob' },
       // h2c alongside HTTP/1.1 on one port, which is what a proxy in front
       // speaks. `http1: false` would refuse HTTP/1.x, and every gateway with it.

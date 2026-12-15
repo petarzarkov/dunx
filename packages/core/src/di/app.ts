@@ -1,3 +1,4 @@
+import { Banner } from '../banner.js';
 import { ConsoleLogger } from '../logger/console.js';
 import { AsyncRequestContext, RequestContext } from '../logger/context.js';
 import { Logger } from '../logger/logger.js';
@@ -227,6 +228,14 @@ export interface AppOptions {
    * it; declare the provider in a module instead.
    */
   readonly promote?: readonly Registration[];
+
+  /**
+   * Printed to stdout before anything boots: `true` for the dunx logo, a string
+   * for your own text. Off by default, so a test suite creating an app per case
+   * stays quiet. A string is printed as given, so own art comes from a file:
+   * `{ banner: await Bun.file('banner.txt').text() }`.
+   */
+  readonly banner?: boolean | string;
 }
 
 export class AppFactory {
@@ -235,6 +244,11 @@ export class AppFactory {
    * provider, and runs `onInit` in dependency order. The returned app is live.
    */
   static async create(root: ModuleRef, options: AppOptions = {}): Promise<App> {
+    if (options.banner !== undefined && options.banner !== false) {
+      const text = options.banner === true ? undefined : options.banner;
+      const banner = new Banner().render(text);
+      if (banner !== '') console.log(banner);
+    }
     // Before the graph, because every token in it is a class and a second copy
     // of core makes class identity meaningless.
     assertOneCore();
