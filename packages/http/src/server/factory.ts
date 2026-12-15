@@ -186,6 +186,7 @@ export class HttpFactory {
     // separates an absent `overrides` from one explicitly set to undefined.
     const app = await AppFactory.create(scope, {
       ...(options.overrides ? { overrides: options.overrides } : {}),
+      ...(options.banner === undefined ? {} : { banner: options.banner }),
       /**
        * Promoted rather than bound in this scope, which is what core does with
        * `Logger`. Binding it here would put it in `HttpModule`'s own map and

@@ -431,6 +431,22 @@ disagree, is legal and warned.
 The same warnings are also on `app.warnings`, so an app can read them and fail
 boot if it wants to.
 
+### A banner, on request
+
+`banner` prints to stdout before the container is built, so it comes before any
+log line. It is not a log entry and does not go through `Logger`.
+
+```ts
+HttpFactory.create(AppModule, { banner: true }); // the dunx logo and Bun version
+HttpFactory.create(AppModule, {
+  banner: await Bun.file('banner.txt').text(), // your own, printed as given
+});
+```
+
+It is off by default. The logo is coloured only when `Bun.enableANSIColors` is
+true, so it is plain under `NO_COLOR` and when stdout is not a terminal.
+`AppFactory.create` takes the same option.
+
 ## Request logging
 
 `@dunx/http` installs `RequestLoggingMiddleware` **by default**, outermost in the

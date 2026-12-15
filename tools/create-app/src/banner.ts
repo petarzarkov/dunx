@@ -3,6 +3,10 @@ import type { Style } from './style.js';
 /**
  * The logo, 35 columns wide. Written out rather than assembled from a glyph table:
  * it is read far more often than it is edited, and a table would be a font.
+ *
+ * A copy of `@dunx/core`'s startup banner, because this package has no
+ * dependencies to import it through. `scripts/banner-copy.test.ts` keeps the two
+ * the same.
  */
 const LOGO: readonly string[] = [
   '██████╗ ██╗   ██╗███╗   ██╗██╗  ██╗',
