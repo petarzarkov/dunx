@@ -42,8 +42,7 @@ export const BackingLogger = token<ArkvLogger>('BackingLogger');
 
 /** Options, or a function returning them - possibly async. */
 export type LoggerConfigSource =
-  | LoggerConfig
-  | (() => LoggerConfig | Promise<LoggerConfig>);
+  LoggerConfig | (() => LoggerConfig | Promise<LoggerConfig>);
 
 export interface LoggerModuleOptions {
   /**

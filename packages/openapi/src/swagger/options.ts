@@ -37,14 +37,7 @@ export type SyntaxTheme = (typeof SYNTAX_THEMES)[number];
 export type DocExpansion = 'list' | 'full' | 'none';
 export type ModelRendering = 'example' | 'model';
 export type SubmitMethod =
-  | 'get'
-  | 'put'
-  | 'post'
-  | 'delete'
-  | 'options'
-  | 'head'
-  | 'patch'
-  | 'trace';
+  'get' | 'put' | 'post' | 'delete' | 'options' | 'head' | 'patch' | 'trace';
 
 export interface SyntaxHighlightOptions {
   readonly activated?: boolean;

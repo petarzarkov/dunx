@@ -143,9 +143,7 @@ type Serialised<T> = T extends readonly (infer E)[]
  * when the success status has no `response` entry.
  */
 export type Returns<O extends RouteSchemas, M extends HttpMethod> =
-  | SuccessBody<O, M>
-  | Response
-  | Promise<SuccessBody<O, M> | Response>;
+  SuccessBody<O, M> | Response | Promise<SuccessBody<O, M> | Response>;
 
 /**
  * `infer R extends ResponseMap` is required: without it the narrowed `O` is

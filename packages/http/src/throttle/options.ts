@@ -50,8 +50,7 @@ export class ThrottleOptions {
   readonly prefix: string;
   readonly headers: boolean;
   readonly subject:
-    | ((req: BunRequest, ctx: RouteContext) => string | undefined)
-    | undefined;
+    ((req: BunRequest, ctx: RouteContext) => string | undefined) | undefined;
   readonly store: ThrottleStore | undefined;
 
   constructor(init: ThrottleOptionsInit) {

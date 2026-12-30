@@ -3,9 +3,7 @@ import { HttpStatusCode } from './status.js';
 import { varyOn } from './vary.js';
 
 export type CorsOrigin =
-  | string
-  | readonly string[]
-  | ((origin: string) => boolean);
+  string | readonly string[] | ((origin: string) => boolean);
 
 export interface CorsOptions {
   /**

@@ -98,8 +98,7 @@ export interface ConfigFilesOption {
  * Either source shape, for the places that do not care which one a caller chose.
  */
 type AnyConfigModuleOptions<T extends object> =
-  | ConfigModuleOptions<T, ConfigSource>
-  | ConfigModuleOptions<T, ConfigValues>;
+  ConfigModuleOptions<T, ConfigSource> | ConfigModuleOptions<T, ConfigValues>;
 
 /**
  * One validation function out of either spelling, so the rest of the module has

@@ -31,8 +31,7 @@ export class AuthContext {
    * ```
    */
   current<O extends BetterAuthOptions = BetterAuthOptions>():
-    | Principal<O>
-    | undefined {
+    Principal<O> | undefined {
     return this.#storage.getStore() as Principal<O> | undefined;
   }
 

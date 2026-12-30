@@ -35,8 +35,7 @@ interface OpenApiEntry extends Omit<DocumentInfo, 'title' | 'version'> {
 
 interface Exported extends Record<string, unknown> {
   readonly openapi?:
-    | OpenApiEntry
-    | (() => OpenApiEntry | Promise<OpenApiEntry>);
+    OpenApiEntry | (() => OpenApiEntry | Promise<OpenApiEntry>);
 }
 
 const usage = `Usage: bunx dunx-openapi <entry> [--out openapi.json]

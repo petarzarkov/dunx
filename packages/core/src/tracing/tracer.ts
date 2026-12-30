@@ -2,11 +2,7 @@ import type { TraceIds } from '../logger/traceparent.js';
 
 /** OpenTelemetry's span kinds, as strings: the linter bans `enum`. */
 export type SpanKind =
-  | 'server'
-  | 'client'
-  | 'producer'
-  | 'consumer'
-  | 'internal';
+  'server' | 'client' | 'producer' | 'consumer' | 'internal';
 
 export type SpanAttributeValue = string | number | boolean;
 

@@ -148,7 +148,7 @@ them from memory:
 | Gate                             | Enforces                                                                                 |
 | -------------------------------- | ---------------------------------------------------------------------------------------- |
 | `bun lint`                       | no `enum`, no `Dunx` prefix, no `any`, 500-line files (800 for tests)                    |
-| `bun fmt`                        | formatting, configured by `.oxfmtrc.json`                                                |
+| `bun fmt`                        | formatting, configured by `[fmt]` in `bunfig.toml`                                       |
 | `bun check`                      | strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` |
 | `scripts/rule-native.test.ts`    | Rule 1                                                                                   |
 | `scripts/rule-example.test.ts`   | Rule 4                                                                                   |

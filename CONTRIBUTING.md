@@ -294,8 +294,9 @@ subject registry reaches it by string path so no compiler crosses the boundary.
 
 - **No ESLint, no Biome and no Prettier.** The linter is `bun lint`, configured by
   `[lint]` in `bunfig.toml` on top of Bun's default rules. The formatter is
-  `bun fmt`, which reads `.oxfmtrc.json` and prints what oxfmt prints. Repo-local
-  rules live in `scripts/lint-plugin.ts`.
+  `bun fmt`, configured by `[fmt]` in the same file. Repo-local rules live in
+  `scripts/lint-plugin.ts`. `bun fmt` has no language server, so editors do not
+  format on save; the commit hook formats what you staged.
 - **Do not name a `package.json` script `lint`.** It takes precedence over the
   built-in, and on a Bun before 1.5.0 a `lint` script that calls `bun lint` calls
   itself without end.
