@@ -215,7 +215,7 @@ import { depsPlugin } from '@dunx/transform';
 const compiled = await Bun.build({
   entrypoints: ['src/main.ts'],
   target: 'bun',
-  compile: { outfile: 'dist/pulse' },
+  compile: { outfile: 'dist/pulse', trim: true },
   plugins: [depsPlugin],
   minify: true,
   sourcemap: 'none',
@@ -234,8 +234,15 @@ Two consequences:
   it a devDependency. `examples/binary` keeps it as a dependency because the same
   package also runs under `bun run` and `bun test`, which use the preload. Move it
   to devDependencies only if the binary is all you ship.
-- `bunfig.toml` is not read by the binary. Anything the preload line was doing
-  has to happen in the build instead.
+- A trimmed binary does not read `bunfig.toml`, so anything the preload line was
+  doing has to happen in the build. Without `trim` it does read one in the working
+  directory, and fails there if that file preloads `@dunx/transform/preload`.
+
+`trim: true` needs Bun 1.5.0, which marks it experimental; an older Bun ignores it.
+It leaves out the Bun and Node.js APIs the app never reaches, and takes the example
+below from 153.7 MB to 84.7 MB. A removed API throws `ERR_FEATURE_REMOVED` when
+called, so run your tests against the executable. To keep one the compiler missed,
+write `trim: { allow: ['sqlite'] }`.
 
 `sourcemap: 'none'` because debug symbols add tens of megabytes to a file nobody
 reads a stack trace off.

@@ -1535,8 +1535,9 @@ take 15.4s, against a playwright install that was 150 MB of browser.
 | 1.5.0, `aot: true`      | 76.3 MB  | 5.7 ms  |
 | 1.5.0, `aot` and `trim` | 55.3 MB  | 5.3 ms  |
 
-Bun marks `trim` and `aot` experimental, and `examples/binary` uses neither. `aot`
-has no JIT, so a library that generates code at run time is interpreted: zod 4 needs
+Bun marks `trim` and `aot` experimental. `examples/binary` uses `trim`, which also
+stops the binary reading `bunfig.toml` from the working directory. It does not use
+`aot`, which has no JIT, so a library that generates code at run time is interpreted: zod 4 needs
 `z.config({ jitless: true })`. It also warns `TS100064` on a dunx app, because the
 config loader imports a path that is not a constant. The bench server built with
 `aot` was ready in 12 ms against 35 ms, with no clear change in requests per second.
