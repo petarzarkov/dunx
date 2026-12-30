@@ -58,16 +58,19 @@ class BadValueStore extends CacheStore {
 const degrading = (inner: CacheStore, logger = new Quiet()) =>
   ({ store: new DegradingCacheStore(inner, { logger }), logger }) as const;
 
-describe('a redis that accepts the connection and never answers', () => {
-  it('degrades the same as one that refuses it', async () => {
-    using hung = Bun.listen({
+describe('a redis that accepts the connection and is no use after', () => {
+  it.each([
+    ['never answers', 'redis', () => undefined],
+    ['drops the TLS handshake', 'rediss', (socket: Bun.Socket) => socket.end()],
+  ])('degrades when it %s', async (_, scheme, data) => {
+    using server = Bun.listen({
       hostname: '127.0.0.1',
       port: 0,
-      socket: { data: () => undefined },
+      socket: { data: (socket) => void data(socket) },
     });
     const redis = new Redis(
       new RedisOptions({
-        url: `redis://127.0.0.1:${hung.port}`,
+        url: `${scheme}://127.0.0.1:${server.port}`,
         connectionTimeout: 100,
         maxRetries: 0,
       }),

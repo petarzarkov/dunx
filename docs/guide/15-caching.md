@@ -247,9 +247,12 @@ working and nothing says so. And it **warns once per outage** rather than once
 per operation, because an unreachable cache is touched by every cached route.
 
 The default `degradable` predicate is `isConnectionError`, which matches Bun's
-Redis codes for a closed connection, a connection timeout and an idle timeout, so
-a server that hangs degrades like one that refuses. For a store on another backend, pass your own
-`degradable`; without one, every failure still throws.
+Redis codes for a closed connection, a connection timeout and an idle timeout, plus
+`ECONNRESET` for a dropped TLS handshake, so a server that hangs degrades like one
+that refuses. A rejected certificate still throws.
+
+For a store on another backend, pass your own `degradable`; without one, every
+failure still throws.
 
 `degraded` is whatever the last operation set, so a process that has not used the
 cache yet reports it healthy. `probe()` does one real read down the same path.

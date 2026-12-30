@@ -14,6 +14,7 @@ export const RedisErrorCode = Object.freeze({
   CONNECTION_CLOSED: 'ERR_REDIS_CONNECTION_CLOSED',
   CONNECTION_TIMEOUT: 'ERR_REDIS_CONNECTION_TIMEOUT',
   IDLE_TIMEOUT: 'ERR_REDIS_IDLE_TIMEOUT',
+  CONNECTION_RESET: 'ECONNRESET',
   SERVER_ERROR: 'ERR_REDIS_SERVER_ERROR',
   INVALID_RESPONSE: 'ERR_REDIS_INVALID_RESPONSE',
   INVALID_STATE: 'ERR_REDIS_INVALID_STATE',
@@ -65,6 +66,7 @@ const CONNECTION_CODES: ReadonlySet<string> = new Set([
   RedisErrorCode.CONNECTION_CLOSED,
   RedisErrorCode.CONNECTION_TIMEOUT,
   RedisErrorCode.IDLE_TIMEOUT,
+  RedisErrorCode.CONNECTION_RESET,
 ]);
 
 /**
@@ -72,7 +74,9 @@ const CONNECTION_CODES: ReadonlySet<string> = new Set([
  *
  * A server that refuses the socket answers `CONNECTION_CLOSED`; one that accepts
  * it and never replies answers `CONNECTION_TIMEOUT`, for a command on every Bun
- * here and for `connect()` from 1.5.0.
+ * here and for `connect()` from 1.5.0. One that drops a TLS handshake answers a
+ * bare `ECONNRESET`. A certificate the client refuses is configuration, so it is
+ * not in the set.
  *
  * Keyed on the code rather than on `RedisError`, because the codes above are
  * Bun's own: an error that never passed through `toRedisError` carries the right

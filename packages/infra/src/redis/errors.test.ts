@@ -106,6 +106,7 @@ describe('isConnectionError', () => {
     'ERR_REDIS_CONNECTION_CLOSED',
     'ERR_REDIS_CONNECTION_TIMEOUT',
     'ERR_REDIS_IDLE_TIMEOUT',
+    'ECONNRESET',
   ])('is true for %s', (code) => {
     expect(isConnectionError(toRedisError('GET', bunError(code, 'x')))).toBe(
       true,
@@ -117,6 +118,9 @@ describe('isConnectionError', () => {
       isConnectionError(
         toRedisError('GET', bunError(RedisErrorCode.INVALID_RESPONSE, 'x')),
       ),
+    ).toBe(false);
+    expect(
+      isConnectionError(bunError('DEPTH_ZERO_SELF_SIGNED_CERT', 'x')),
     ).toBe(false);
     expect(isConnectionError(new Error('x'))).toBe(false);
     expect(isConnectionError(undefined)).toBe(false);

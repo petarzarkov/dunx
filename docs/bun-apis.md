@@ -717,8 +717,13 @@ package's suite keeps the spawned-process test that caught the first, since
 A server that accepts the socket and never replies fails with
 `ERR_REDIS_CONNECTION_TIMEOUT`: every command on 1.4.5 and 1.5.0, and `connect()`
 from 1.5.0, which was `ERR_REDIS_CONNECTION_CLOSED` before. A command in flight when
-`idleTimeout` expires gets `ERR_REDIS_IDLE_TIMEOUT`. `isConnectionError` covers all
-three.
+`idleTimeout` expires gets `ERR_REDIS_IDLE_TIMEOUT`.
+
+Over `rediss://`, a server that drops the TLS handshake fails with a plain
+`ECONNRESET`, not a Redis code. `isConnectionError` covers all four. A TLS failure
+that is configuration keeps its own code and is not covered:
+`DEPTH_ZERO_SELF_SIGNED_CERT` for a self-signed certificate, `EPROTO` for a server
+that does not speak TLS.
 
 Real but missing from `bun-types` 1.5.0: `psubscribe`, `punsubscribe` and `select`.
 `select` works and is reachable through `send()`. `pubsub` and `script` were missing
