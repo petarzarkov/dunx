@@ -102,12 +102,17 @@ describe('isServerError', () => {
 });
 
 describe('isConnectionError', () => {
-  it('is true only for a closed connection', () => {
-    expect(
-      isConnectionError(
-        toRedisError('GET', bunError(RedisErrorCode.CONNECTION_CLOSED, 'x')),
-      ),
-    ).toBe(true);
+  it.each([
+    'ERR_REDIS_CONNECTION_CLOSED',
+    'ERR_REDIS_CONNECTION_TIMEOUT',
+    'ERR_REDIS_IDLE_TIMEOUT',
+  ])('is true for %s', (code) => {
+    expect(isConnectionError(toRedisError('GET', bunError(code, 'x')))).toBe(
+      true,
+    );
+  });
+
+  it('is false for anything the connection survived', () => {
     expect(
       isConnectionError(
         toRedisError('GET', bunError(RedisErrorCode.INVALID_RESPONSE, 'x')),

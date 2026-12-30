@@ -4,9 +4,12 @@ import { Cache } from './cache.js';
 import { CacheModule } from './module.js';
 import { DegradingCacheStore } from './degrading.js';
 import { MemoryCacheStore } from './memory.js';
+import { RedisCacheStore } from './redis.js';
 import { CacheOptions } from './options.js';
 import { CacheStore } from './store.js';
 import { TieredCacheStore } from './tiered.js';
+import { Redis } from '../redis/client.js';
+import { RedisOptions } from '../redis/options.js';
 import { Quiet } from '../quiet.fixture.js';
 
 /** What Bun's Redis client throws once it gives up reconnecting. `isConnectionError`
@@ -54,6 +57,28 @@ class BadValueStore extends CacheStore {
 
 const degrading = (inner: CacheStore, logger = new Quiet()) =>
   ({ store: new DegradingCacheStore(inner, { logger }), logger }) as const;
+
+describe('a redis that accepts the connection and never answers', () => {
+  it('degrades the same as one that refuses it', async () => {
+    using hung = Bun.listen({
+      hostname: '127.0.0.1',
+      port: 0,
+      socket: { data: () => undefined },
+    });
+    const redis = new Redis(
+      new RedisOptions({
+        url: `redis://127.0.0.1:${hung.port}`,
+        connectionTimeout: 100,
+        maxRetries: 0,
+      }),
+    );
+    const { store } = degrading(new RedisCacheStore(redis));
+
+    expect(await store.get('k')).toBeUndefined();
+    expect(store.degraded).toBe(true);
+    redis.onShutdown();
+  });
+});
 
 describe('an unreachable backend', () => {
   it('answers a read as a miss rather than throwing', async () => {

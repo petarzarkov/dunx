@@ -246,8 +246,9 @@ failure or a bad command is your bug and still throws, or the cache quietly stop
 working and nothing says so. And it **warns once per outage** rather than once
 per operation, because an unreachable cache is touched by every cached route.
 
-The default `degradable` predicate is `isConnectionError`, which matches only
-Bun's Redis connection error code. For a store on another backend, pass your own
+The default `degradable` predicate is `isConnectionError`, which matches Bun's
+Redis codes for a closed connection, a connection timeout and an idle timeout, so
+a server that hangs degrades like one that refuses. For a store on another backend, pass your own
 `degradable`; without one, every failure still throws.
 
 `degraded` is whatever the last operation set, so a process that has not used the

@@ -12,6 +12,8 @@ import { AppError } from '@dunx/core';
  */
 export const RedisErrorCode = Object.freeze({
   CONNECTION_CLOSED: 'ERR_REDIS_CONNECTION_CLOSED',
+  CONNECTION_TIMEOUT: 'ERR_REDIS_CONNECTION_TIMEOUT',
+  IDLE_TIMEOUT: 'ERR_REDIS_IDLE_TIMEOUT',
   SERVER_ERROR: 'ERR_REDIS_SERVER_ERROR',
   INVALID_RESPONSE: 'ERR_REDIS_INVALID_RESPONSE',
   INVALID_STATE: 'ERR_REDIS_INVALID_STATE',
@@ -59,8 +61,18 @@ export const toRedisError = (command: string, cause: unknown): RedisError => {
   return new RedisError(codeOf(cause), message, command, cause);
 };
 
+const CONNECTION_CODES: ReadonlySet<string> = new Set([
+  RedisErrorCode.CONNECTION_CLOSED,
+  RedisErrorCode.CONNECTION_TIMEOUT,
+  RedisErrorCode.IDLE_TIMEOUT,
+]);
+
 /**
  * True when the failure means "no usable connection", not "bad command".
+ *
+ * A server that refuses the socket answers `CONNECTION_CLOSED`; one that accepts
+ * it and never replies answers `CONNECTION_TIMEOUT`, for a command on every Bun
+ * here and for `connect()` from 1.5.0.
  *
  * Keyed on the code rather than on `RedisError`, because the codes above are
  * Bun's own: an error that never passed through `toRedisError` carries the right
@@ -69,7 +81,7 @@ export const toRedisError = (command: string, cause: unknown): RedisError => {
  * this answered `false` for the one failure it exists to name.
  */
 export const isConnectionError = (error: unknown): boolean =>
-  codeOf(error) === RedisErrorCode.CONNECTION_CLOSED;
+  CONNECTION_CODES.has(codeOf(error));
 
 /** True when Redis itself rejected the command, on either Bun 1.3 or 1.4. */
 export const isServerError = (error: unknown): boolean =>
