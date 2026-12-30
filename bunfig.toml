@@ -28,6 +28,19 @@ coveragePathIgnorePatterns = [
   "**/dunx-build-*/**",
 ]
 
+# `bun fmt`. It already skips what `.gitignore` lists.
+[fmt]
+singleQuote = true
+sortPackageJson = true
+ignorePatterns = [
+  ".vscode",
+  "README.md",
+  "/packages/dashboard/src/ui-bundle.ts",
+  "/packages/http/src/logo.ts",
+  "/tools/create-app/templates",
+  "/tools/mcp/src/generated.ts",
+]
+
 # `bun lint`. These settings add to Bun's default rules. A warning fails the run.
 [lint]
 typeCheck = true

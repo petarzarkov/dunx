@@ -13,8 +13,7 @@ import {
 
 /** Options, or a loader for them. A loader may be async. */
 export type ImagesConfig =
-  | ImagesOptionsInput
-  | (() => ImagesOptionsInput | Promise<ImagesOptionsInput>);
+  ImagesOptionsInput | (() => ImagesOptionsInput | Promise<ImagesOptionsInput>);
 
 export class ImagesModule {
   /**

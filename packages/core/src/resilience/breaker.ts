@@ -141,8 +141,7 @@ export class CircuitBreaker {
   readonly #probes: number;
   readonly #isFailure: (error: unknown) => boolean;
   readonly #onStateChange:
-    | ((to: CircuitState, from: CircuitState) => void)
-    | undefined;
+    ((to: CircuitState, from: CircuitState) => void) | undefined;
   #state: CircuitState = 'closed';
   #failures = 0;
   #openedAt = 0;

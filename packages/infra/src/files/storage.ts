@@ -4,11 +4,7 @@
  * route it through a sink instead of buffering it - see `pump` in s3.ts.
  */
 export type WriteData =
-  | string
-  | Uint8Array
-  | ArrayBuffer
-  | Blob
-  | ReadableStream<Uint8Array>;
+  string | Uint8Array | ArrayBuffer | Blob | ReadableStream<Uint8Array>;
 
 export interface FileStat {
   readonly key: string;

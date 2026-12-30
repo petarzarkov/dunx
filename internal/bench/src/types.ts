@@ -7,13 +7,7 @@ export type HttpMethod = 'GET' | 'POST';
  * `src/toolchains.ts`.
  */
 export type Runtime =
-  | 'bun'
-  | 'node'
-  | 'go'
-  | 'rust'
-  | 'jvm'
-  | 'dotnet'
-  | 'python';
+  'bun' | 'node' | 'go' | 'rust' | 'jvm' | 'dotnet' | 'python';
 
 export interface Scenario {
   readonly id: string;

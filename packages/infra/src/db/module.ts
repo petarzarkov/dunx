@@ -171,12 +171,14 @@ const poolModule = <TDb>(
     tracer: Tracer,
     metrics?: QueryMetrics,
   ): DataSources<TDb> =>
-    new (target as new (
-      init: DataSourcesInit<TDb>,
-      logger?: Logger,
-      metrics?: QueryMetrics,
-      tracer?: Tracer,
-    ) => DataSources<TDb>)(resolved, logger, metrics, tracer);
+    new (
+      target as new (
+        init: DataSourcesInit<TDb>,
+        logger?: Logger,
+        metrics?: QueryMetrics,
+        tracer?: Tracer,
+      ) => DataSources<TDb>
+    )(resolved, logger, metrics, tracer);
 
   return {
     module: DbModule,

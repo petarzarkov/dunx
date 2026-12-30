@@ -85,9 +85,7 @@ const connectionFrom = (
   // `typeof RedisConnection` is in the union separately: the contract is abstract,
   // so it is a valid token but not a `Ctor`, which is only ever the thing built.
   target:
-    | Token<RedisConnection>
-    | Ctor<RedisConnection>
-    | typeof RedisConnection,
+    Token<RedisConnection> | Ctor<RedisConnection> | typeof RedisConnection,
   optionsToken: Token<RedisOptions> | typeof RedisOptions,
   // The concrete class to construct. A subclass binds itself, so the instance has
   // to be one: `new Redis()` under a `SessionsRedis` token would fail every

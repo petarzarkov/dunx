@@ -518,12 +518,12 @@ Every package manifest needs `"type": "module"`. Without it,
 ## Linting & Formatting
 
 - **Linter**: `bun lint` (config: `[lint]` in `bunfig.toml`), from Bun 1.5.0
-- **Formatter**: `bun fmt` (config: `.oxfmtrc.json`), from Bun 1.4.4. The oxfmt
-  package is gone; its config file stays because it is what makes `bun fmt` print
-  oxfmt 0.72's output. Deleting it and moving the same options into a `[fmt]`
-  section in `bunfig.toml` switches to Prettier's printer, which reformatted 26
-  files on 1.4.4: unions joined onto one line, and Markdown list continuations
-  dedented. While `.oxfmtrc.json` exists, `[fmt]` does not change the printer.
+- **Formatter**: `bun fmt` (config: `[fmt]` in `bunfig.toml`), from Bun 1.4.4.
+  `.oxfmtrc.json` stayed until 1.5.0 because that file, not its options, is what
+  makes `bun fmt` print oxfmt 0.72's output. Without it Bun uses Prettier's
+  printer, which reformatted 27 files once: unions joined onto one line, and
+  Markdown code spans that wrap inside a list dedented. The 20 TypeScript files
+  among them transpile to the same output as before.
 - **`bun lint` replaced oxlint and oxlint-tsgolint on 1.5.0.** Given the same
   `.oxlintrc.json`, a file with 20 planted violations gave the same 20 from it and
   from oxlint 1.100, type-aware and type-check rules included. Its `--fix` is
@@ -623,7 +623,7 @@ then not cover it.
   changes, both measured in
   [docs/bun-apis.md](../../../docs/bun-apis.md): a `?raw` import resolves as JSON inside a
   worker, which is why `internal/docs` is the one workspace excluded. `--coverage
-  --parallel` reported low and differently every run on 1.4.0 and agrees with
+--parallel` reported low and differently every run on 1.4.0 and agrees with
   sequential on 1.4.1, so the `coverage` phase runs `--parallel` too; the
   measurement is in that file.
 - **A second checkout of this repo poisons `internal/docs`'s suite, and the error

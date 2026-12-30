@@ -62,12 +62,14 @@ const serviceFrom = (
       context: RequestContext,
       tracer: Tracer,
     ) =>
-      new (ctor as new (
-        options: HttpClientOptions,
-        logger: Logger,
-        context: RequestContext,
-        tracer: Tracer,
-      ) => HttpService)(options, logger, context, tracer),
+      new (
+        ctor as new (
+          options: HttpClientOptions,
+          logger: Logger,
+          context: RequestContext,
+          tracer: Tracer,
+        ) => HttpService
+      )(options, logger, context, tracer),
     inject: [optionsToken, Logger, RequestContext, Tracer] as const,
   });
 

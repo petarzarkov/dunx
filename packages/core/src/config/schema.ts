@@ -27,8 +27,7 @@ export interface StandardSchemaIssue {
   readonly message: string;
   /** Zod yields bare keys, Valibot `{ key }` objects. The spec allows both. */
   readonly path?:
-    | readonly (PropertyKey | { readonly key: PropertyKey })[]
-    | undefined;
+    readonly (PropertyKey | { readonly key: PropertyKey })[] | undefined;
 }
 
 /** `key.nested[0]` from either spelling of a path, for an error message. */

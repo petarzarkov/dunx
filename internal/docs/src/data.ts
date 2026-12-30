@@ -81,8 +81,7 @@ export const peekGuide = (slug: string): GuideBody | undefined =>
 /** The loaded chunk when it has arrived, and the partial seed until it does. */
 export const peekPackage = (dir: string): PackageBody | undefined =>
   (loaded.get(`package:${dir}`) ?? seeded.get(`package:${dir}`)) as
-    | PackageBody
-    | undefined;
+    PackageBody | undefined;
 
 /**
  * Files prose the page was rendered with back into the cache, out of the

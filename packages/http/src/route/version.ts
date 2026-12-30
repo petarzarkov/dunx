@@ -53,9 +53,7 @@ export interface MediaTypeVersioning extends VersioningBase {
 }
 
 export type VersioningOptions =
-  | UriVersioning
-  | HeaderVersioning
-  | MediaTypeVersioning;
+  UriVersioning | HeaderVersioning | MediaTypeVersioning;
 
 const listOf = (version: string | readonly string[]): readonly string[] =>
   typeof version === 'string' ? [version] : version;

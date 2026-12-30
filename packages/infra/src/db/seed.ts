@@ -9,8 +9,7 @@ import { transaction, type SqlTransaction } from './transaction.js';
  * dialect-agnostic - a seed file's own body is not, because it names tables.
  */
 export type SeedableDb<TSchema extends Record<string, unknown>> =
-  | BunSQLiteDatabase<TSchema>
-  | BunSQLDatabase<TSchema>;
+  BunSQLiteDatabase<TSchema> | BunSQLDatabase<TSchema>;
 
 /**
  * What a seed is actually handed, which is not always the database. On
@@ -22,8 +21,7 @@ export type SeedableDb<TSchema extends Record<string, unknown>> =
  * is dialect-specific anyway.
  */
 export type SeedHandle<TSchema extends Record<string, unknown>> =
-  | BunSQLiteDatabase<TSchema>
-  | SqlTransaction<TSchema>;
+  BunSQLiteDatabase<TSchema> | SqlTransaction<TSchema>;
 
 /**
  * What a seed file exports.
