@@ -27,3 +27,70 @@ coveragePathIgnorePatterns = [
   # Throwaway packages `buildPackage`'s suite builds, for the same reason.
   "**/dunx-build-*/**",
 ]
+
+# `bun lint`. These settings add to Bun's default rules. A warning fails the run.
+[lint]
+typeCheck = true
+maxWarnings = 0
+# The repo's own rules, `dunx/*`.
+plugins = ["./scripts/lint-plugin.ts"]
+ignorePatterns = [
+  "**/*.js",
+  "**/*.d.ts",
+  "/packages/dashboard/src/ui-bundle.ts",
+  "/packages/http/src/logo.ts",
+  "/tools/create-app/templates",
+  "*_pb.ts",
+]
+
+[lint.categories]
+correctness = "error"
+
+[lint.rules]
+"dunx/no-brand-prefix" = "error"
+"dunx/no-enum" = "error"
+max-lines = ["error", { max = 500 }]
+no-empty-function = "error"
+# Bun's defaults for these let more through.
+no-constant-binary-expression = ["error", { allowLiteralToggle = false }]
+no-empty-pattern = ["error", { allowObjectPatternsAsParameters = false }]
+no-irregular-whitespace = [
+  "error",
+  { skipComments = false, skipTemplates = false, skipJSXText = false, skipRegExps = false },
+]
+no-loss-of-precision = ["error", { ignoreDecimals = false }]
+no-unused-expressions = [
+  "error",
+  { allowShortCircuit = false, allowTernary = false },
+]
+no-unused-vars = [
+  "error",
+  { argsIgnorePattern = "^_", varsIgnorePattern = "^_", ignoreRestSiblings = false },
+]
+"@typescript-eslint/no-namespace" = ["error", { allowDeclarations = false }]
+"react/jsx-key" = ["error", { checkArraysOutsideJSX = true }]
+"import/no-cycle" = "error"
+"import/no-duplicates" = "error"
+"import/no-self-import" = "error"
+"@typescript-eslint/adjacent-overload-signatures" = "error"
+"@typescript-eslint/array-type" = "error"
+"@typescript-eslint/ban-tslint-comment" = "error"
+"@typescript-eslint/class-literal-property-style" = "error"
+"@typescript-eslint/consistent-generic-constructors" = "error"
+"@typescript-eslint/consistent-indexed-object-style" = "error"
+"@typescript-eslint/consistent-type-assertions" = "error"
+"@typescript-eslint/consistent-type-definitions" = "error"
+"@typescript-eslint/no-confusing-non-null-assertion" = "error"
+"@typescript-eslint/no-inferrable-types" = "error"
+"@typescript-eslint/no-require-imports" = "error"
+"@typescript-eslint/prefer-for-of" = "error"
+"@typescript-eslint/prefer-function-type" = "error"
+# On by default or in `correctness`, and not wanted here.
+"@typescript-eslint/no-meaningless-void-operator" = "off"
+"bun:test/no-export" = "off"
+no-useless-assignment = "off"
+"promise/*" = "off"
+
+[[lint.overrides]]
+files = ["**/*.test.ts", "**/*.test.tsx"]
+rules = { max-lines = ["error", { max = 800 }] }

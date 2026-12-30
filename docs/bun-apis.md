@@ -36,9 +36,9 @@ On 1.5.0 these still reproduce: `writer()` not truncating, `fetch` with
 `BEGIN`, both gaps of directory routes, #40892 and #40893, and a stringified
 document bound to `::json` staying a JSON string scalar (#40942).
 
-`bun lint` ships in 1.5.0 and is this repo's linter. It reads `.oxlintrc.json`,
-`scripts/oxlint-plugin.js` included. On a tree with 34 violations it and oxlint 1.95
-printed the same 34, in 1.5 s against 3.2 s. A `lint` script in `package.json` takes
+`bun lint` ships in 1.5.0 and is this repo's linter, configured by `[lint]` in
+`bunfig.toml`. Given an `.oxlintrc.json` instead, it and oxlint 1.95 printed the same
+34 violations, in 1.5 s against 3.2 s. A `lint` script in `package.json` takes
 precedence over the built-in, and one that calls `bun lint` recurses without end on
 1.4.5, so no script here has that name.
 

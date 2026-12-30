@@ -239,7 +239,7 @@ record what you verify.
 These will fail CI or a review. Most are mechanically checked.
 
 - **No `enum`, and no `const enum`.** Enforced by `dunx/no-enum` in
-  `scripts/oxlint-plugin.js`. An enum is the one TypeScript construct that cannot
+  `scripts/lint-plugin.ts`. An enum is the one TypeScript construct that cannot
   be erased: it emits a runtime object with reverse mappings. Use a frozen object
   plus an indexed-access union, exporting one name for both the value and the type:
 
@@ -280,7 +280,7 @@ replacement.
 - **`"type": "module"` in every package manifest.** Without it
   `verbatimModuleSyntax` raises `TS1287` against ESM syntax. ESM only: no CommonJS
   output, no second tsconfig per package.
-- **No file over 500 lines.** `max-lines` in `.oxlintrc.json` is an error, so
+- **No file over 500 lines.** `max-lines` in `bunfig.toml` is an error, so
   `lint:check` fails on the 501st line, tests included. Split before you reach it.
 - **Standard TC39 decorators only.** The root tsconfig does not set
   `experimentalDecorators` or `emitDecoratorMetadata`, and `reflect-metadata` and
@@ -292,10 +292,10 @@ replacement.
 It has its own tsconfig, it is excluded from every other project, and the
 subject registry reaches it by string path so no compiler crosses the boundary.
 
-- **No ESLint, no Biome and no Prettier.** The linter is `bun lint`, which reads
-  `.oxlintrc.json` and reports what oxlint reports, and the formatter is `bun fmt`,
-  which reads `.oxfmtrc.json` and prints what oxfmt prints. Repo-local rules live in
-  `scripts/oxlint-plugin.js`, which `@ts-check` plus JSDoc keeps typed.
+- **No ESLint, no Biome and no Prettier.** The linter is `bun lint`, configured by
+  `[lint]` in `bunfig.toml` on top of Bun's default rules. The formatter is
+  `bun fmt`, which reads `.oxfmtrc.json` and prints what oxfmt prints. Repo-local
+  rules live in `scripts/lint-plugin.ts`.
 - **Do not name a `package.json` script `lint`.** It takes precedence over the
   built-in, and on a Bun before 1.5.0 a `lint` script that calls `bun lint` calls
   itself without end.

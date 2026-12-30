@@ -1,17 +1,18 @@
-// @ts-check
-/**
- * The repo's own lint rules, in oxlint's plugin format, which `bun lint` runs.
- * It has no `no-restricted-syntax` and no built-in enum rule, so the enum ban is
- * enforced here.
- *
- * JavaScript because oxlint loaded plugins by spawning Node, where a `.ts` file
- * fails below 22.18. `bun lint` loads this in Bun and needs no Node. The types are
- * JSDoc, which `@ts-check` checks.
- *
- * @typedef {{ readonly type: string, readonly name?: string }} AstNode
- * @typedef {{ report(descriptor: { node: AstNode, message: string }): void }} RuleContext
- * @typedef {{ readonly create: (context: RuleContext) => Record<string, (node: AstNode) => void> }} RuleModule
- */
+interface AstNode {
+  readonly type: string;
+  readonly name?: string;
+}
+
+interface RuleContext {
+  report(descriptor: { node: AstNode; message: string }): void;
+}
+
+/** ESLint's rule shape, which `bun lint` runs. */
+interface RuleModule {
+  readonly create: (
+    context: RuleContext,
+  ) => Record<string, (node: AstNode) => void>;
+}
 
 const NO_ENUM_MESSAGE =
   'enum is banned in this repo. An enum is the one TypeScript construct that ' +
@@ -20,11 +21,8 @@ const NO_ENUM_MESSAGE =
   '  export const Status = Object.freeze({ OK: 200 } as const);\n' +
   '  export type Status = (typeof Status)[keyof typeof Status];';
 
-/**
- * Covers `enum`, `const enum` and `declare enum` - all parse to TSEnumDeclaration.
- * @type {RuleModule}
- */
-const noEnum = {
+/** Covers `enum`, `const enum` and `declare enum` - all parse to TSEnumDeclaration. */
+const noEnum: RuleModule = {
   create: (context) => ({
     TSEnumDeclaration: (node) => {
       context.report({ node, message: NO_ENUM_MESSAGE });
@@ -37,8 +35,7 @@ const NO_BRAND_PREFIX_MESSAGE =
   'package name, not in every symbol a user reads. Use the "App" prefix instead ' +
   '- AppFactory, AppError, Application.';
 
-/** @type {RuleModule} */
-const noBrandPrefix = {
+const noBrandPrefix: RuleModule = {
   create: (context) => ({
     Identifier: (node) => {
       if (node.name?.startsWith('Dunx') !== true) return;

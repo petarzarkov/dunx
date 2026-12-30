@@ -29,7 +29,7 @@
     "test": "bun run --parallel --filter '*' test",
     "test:cov": "bun test ./packages ./tools ./scripts --coverage --parallel --path-ignore-patterns='**/templates/**' --path-ignore-patterns='**/tmp/**' && bun run gen:cov",
     "lint:fix": "bun lint --fix",
-    "lint:check": "bun lint --max-warnings 0",
+    "lint:check": "bun lint",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
     "typecheck": "bun run --parallel --filter '*' typecheck",
