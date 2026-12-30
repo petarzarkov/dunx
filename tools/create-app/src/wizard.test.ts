@@ -175,8 +175,7 @@ describe('Wizard', () => {
     await settle();
     tty.send('n');
 
-    expect(answers).rejects.toBeInstanceOf(CancelledError);
-    await answers.catch(() => undefined);
+    await expect(answers).rejects.toBeInstanceOf(CancelledError);
   });
 
   test('the list names what a choice pulls in, before it is made', async () => {
@@ -204,8 +203,7 @@ describe('Wizard', () => {
 
     tty.send(Press.interrupt);
 
-    expect(answers).rejects.toBeInstanceOf(CancelledError);
-    await answers.catch(() => undefined);
+    await expect(answers).rejects.toBeInstanceOf(CancelledError);
   });
 });
 

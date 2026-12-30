@@ -18,17 +18,6 @@ const configModule = ConfigModule.forRoot({
 const config = validate(Bun.env);
 
 /**
- * `expect(...).rejects` is typed `void` in `bun:test`, so awaiting it trips
- * oxlint's `await-thenable`. Settling the promise by hand is the repo's idiom and
- * reads no worse.
- */
-const threw = (promise: Promise<unknown>): Promise<string> =>
-  promise.then(
-    () => 'it resolved',
-    (error: unknown) => (error as Error).message,
-  );
-
-/**
  * SQLite always runs. Postgres and MySQL are probed once and skipped if nothing is
  * listening, so a clean checkout with no Docker still exits 0 - `describe.skipIf`
  * is the honest way to say that, because a skipped test is reported as skipped
@@ -50,9 +39,9 @@ describe('sqlite, asynchronous mode', () => {
 
     // The rollback is the point: drizzle's own bun-sqlite transaction would have
     // committed before this callback's first await resumed.
-    expect(
-      await threw(widgets.addPairAtomically('ghost', 'phantom', true)),
-    ).toBe('rolling back on purpose');
+    await expect(
+      widgets.addPairAtomically('ghost', 'phantom', true),
+    ).rejects.toThrow(new Error('rolling back on purpose'));
     expect(await widgets.list()).toHaveLength(2);
 
     await app.shutdown();
@@ -88,9 +77,9 @@ describe.skipIf(noPostgres)('postgres over Bun.SQL', () => {
     await widgets.addPairAtomically('nut', 'screw', false);
     expect(await widgets.list()).toHaveLength(2);
 
-    expect(
-      await threw(widgets.addPairAtomically('ghost', 'phantom', true)),
-    ).toBe('rolling back on purpose');
+    await expect(
+      widgets.addPairAtomically('ghost', 'phantom', true),
+    ).rejects.toThrow(new Error('rolling back on purpose'));
     expect(await widgets.list()).toHaveLength(2);
 
     await app.shutdown();
@@ -124,9 +113,9 @@ describe.skipIf(noMysql)(
       await widgets.addPairAtomically('nut', 'screw', false);
       expect(await widgets.list()).toHaveLength(2);
 
-      expect(
-        await threw(widgets.addPairAtomically('ghost', 'phantom', true)),
-      ).toBe('rolling back on purpose');
+      await expect(
+        widgets.addPairAtomically('ghost', 'phantom', true),
+      ).rejects.toThrow(new Error('rolling back on purpose'));
       expect(await widgets.list()).toHaveLength(2);
 
       await app.shutdown();

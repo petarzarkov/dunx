@@ -159,7 +159,7 @@ record what you verify there.
 ## Runtime & Package Manager
 
 - **Bun** is the only runtime and package manager. Never use `npm`, `npx`, `yarn`, or `pnpm`.
-- Run packages/tools with `bunx` (e.g. `bunx oxlint`).
+- Run packages/tools with `bunx` (e.g. `bunx stagelint`).
 - Run scripts with `bun run <script>`.
 - Execute TypeScript files directly with `bun <file.ts>`.
 - Install dependencies with `bun install` (use `--frozen-lockfile` in CI).
@@ -517,44 +517,51 @@ Every package manifest needs `"type": "module"`. Without it,
 
 ## Linting & Formatting
 
-- **Linter**: `oxlint` (config: `.oxlintrc.json` at repo root)
+- **Linter**: `bun lint` (config: `[lint]` in `bunfig.toml`), from Bun 1.5.0
 - **Formatter**: `bun fmt` (config: `.oxfmtrc.json`), from Bun 1.4.4. The oxfmt
   package is gone; its config file stays because it is what makes `bun fmt` print
   oxfmt 0.72's output. Deleting it and moving the same options into a `[fmt]`
   section in `bunfig.toml` switches to Prettier's printer, which reformatted 26
   files on 1.4.4: unions joined onto one line, and Markdown list continuations
   dedented. While `.oxfmtrc.json` exists, `[fmt]` does not change the printer.
-- **Why oxlint stays.** Bun 1.4.4 carries `bun lint`, oxlint-compatible and reading
-  `.oxlintrc.json`, but compiles it into canary builds only (oven-sh/bun#46438), so
-  `bun lint` on a release falls through to the `lint` script. Revisit when a
-  release ships it.
-- Repo-local rules live in `scripts/oxlint-plugin.js`, wired via `jsPlugins`. oxlint
-  has no `no-restricted-syntax`, so anything syntax-shaped goes there. Currently:
+- **`bun lint` replaced oxlint and oxlint-tsgolint on 1.5.0.** Given the same
+  `.oxlintrc.json`, a file with 20 planted violations gave the same 20 from it and
+  from oxlint 1.100, type-aware and type-check rules included. Its `--fix` is
+  narrower: it reported duplicate imports and a needless `await` that oxlint
+  rewrote. It has no language server, so an editor shows no lint diagnostics.
+- **`.oxlintrc.json` then became `[lint]` in `bunfig.toml`**, 161 rules to about 30
+  lines, because Bun's defaults and `correctness` cover the rest. Both configs were
+  run over the 344 reported examples in Bun's own pages for those rules. Outside
+  React rules in a package without React, two cases stopped being reported:
+  `declare var`, and a comparison of two literal numbers such as `1024 > 4096`.
+  `typeAware` stays unset: it turns on Bun's recommended type-aware set, which
+  reported 325 more problems, and `correctness` already brings the ones used here.
+- **No `package.json` script is named `lint`.** `bun lint` runs a script of that
+  name before the built-in, on every version. On 1.4.5, which has no built-in and
+  ignores `--no-script`, a `lint` script calling `bun lint` calls itself without end.
+  `lint:fix` and `lint:check` leave the name free, and an older Bun then stops at
+  `Script not found "lint"`.
+- Repo-local rules live in `scripts/lint-plugin.ts`, wired via `plugins`. The
+  linter has no `no-restricted-syntax`, so anything syntax-shaped goes there. Currently:
   `dunx/no-enum` and `dunx/no-brand-prefix`.
 - `max-lines` is set to 500 and is an **error**, which is what makes the 500-line
   rule below a gate rather than a convention. It counts every line, comments and
   blanks included, so the number in the config is the number in the docs.
-- **That plugin is `.js`, and must stay `.js`.** oxlint loads a JS plugin by
-  spawning **Node**, not Bun, so a `.ts` file there dies with
-  `ERR_UNKNOWN_FILE_EXTENSION` on any Node below 22.18 - which broke the
-  pre-commit hook and left CI depending on the runner image's Node. It is the one
-  file in the repo that is deliberately not TypeScript; `@ts-check` plus JSDoc
-  keeps it typed.
-- `bun run lint` / `bun run format` fix in place; `lint:check` / `format:check`
+- That plugin was `.js` under oxlint, which spawned Node to load it and broke the
+  pre-commit hook below Node 22.18. `bun lint` loads it in Bun.
+- `bun run lint:fix` / `bun run format` fix in place; `lint:check` / `format:check`
   do not and are what CI runs.
-- **`lint:check` is `oxlint --max-warnings 0`.** A warning fails it, the same as an
-  error. `typescript/await-thenable` is `off` for test files, because `bun-types`
-  types every matcher `: void` so `await expect(...).rejects.toThrow()` reads as
-  awaiting nothing - measured, in docs/bun-apis.md. `max-lines` is 500, raised to
-  800 for test files where length is usually more cases rather than more branches.
+- **`maxWarnings` is 0.** A warning fails the run, the same as an error. `max-lines`
+  is 500, raised to 800 for test files where length is usually more cases rather
+  than more branches.
 - **Git hooks are `scripts/install-hooks.ts` plus `stagelint`. There is no husky
   and no lint-staged.** `prepare` runs the script, which writes `pre-commit` and
   `pre-push` into the repository's hooks directory; `.stagelint.yml` says what
   runs over the staged files.
-  - Its entries are the **bare tools** (`oxlint --fix`, `bun fmt`), not
-    `bun run lint` / `bun run format` - those end in `.`, and the staged paths are
-    _appended_, so `oxlint --fix . <files>` linted the whole repo on every commit
-    and failed on unrelated pre-existing errors. That trap is unchanged.
+  - Its entries are the **bare tools** (`bun lint --fix`, `bun fmt`), not a
+    `package.json` script. The staged paths are _appended_, so a script ending in
+    `.` linted the whole repo on every commit and failed on unrelated pre-existing
+    errors.
   - `@stagelint/stagelint` is one Rust binary with zero dependencies, replacing
     two JavaScript tools. Measured on this repo's config, 10 staged files in a
     1,000-file tree: **34-39 ms against lint-staged's 186-255 ms**.
@@ -565,15 +572,13 @@ Every package manifest needs `"type": "module"`. Without it,
   - The script writes into `--git-common-dir`, not `core.hooksPath`. That is what
     husky used, and it is why hooks silently did nothing in a linked worktree: the
     path was relative and `.husky/_` was gitignored.
-- **Type-aware lint needs `dist/` built.** `oxlint` resolves a workspace import
+- **Type-aware lint needs `dist/` built.** `bun lint` resolves a workspace import
   through the package's `types` entry, so an unbuilt or stale `dist/` reads as
   `TS2307: Cannot find module '@dunx/...'` or a missing export, in files nobody
   touched. CI cannot hit this because it builds before linting (`ci.yml`, Build then
   Lint); locally, `bun run build` first. If `lint:check` reports errors only in
   packages you did not edit, that is this - not a real defect.
 - There is no ESLint or Biome - do not add them.
-- Correctness rules are **warn** by default; `.oxlintrc.json` promotes
-  `typescript/no-explicit-any`, `no-unused-vars`, and `prefer-const` to **error**.
 
 ## TypeScript
 
@@ -1002,11 +1007,11 @@ New repeatable workflow → new skill. Do not grow this file instead.
 - Do not write a JavaScript router - `Bun.serve({ routes })` handles params, per-method
   dispatch, and method-miss 404s natively
 - Do not exceed 500 lines per source file, 800 per test file - `max-lines` in
-  `.oxlintrc.json` is an error, so `lint:check` fails rather than a reviewer noticing
+  `bunfig.toml` is an error, so `lint:check` fails rather than a reviewer noticing
 - Do not add Biome or ESLint
 - Do not prefix identifiers with `Dunx` - the brand belongs in the package name,
   not in every symbol. Use `App`: `AppFactory`, `AppError`, `AppModule`. Enforced
-  by `dunx/no-brand-prefix` in `scripts/oxlint-plugin.js`
+  by `dunx/no-brand-prefix` in `scripts/lint-plugin.ts`
 - Do not use `any` - TypeScript strict mode is enforced
 - Do not write `enum` (or `const enum`) - `dunx/no-enum` rejects it. An enum is the
   one TS construct that cannot be erased: it emits a runtime object with reverse
@@ -1067,7 +1072,7 @@ New repeatable workflow → new skill. Do not grow this file instead.
 - When adding or changing a feature in `packages/*` or `tools/*` - update
   `examples/full` in the same change, per Rule 4 under Examples. A capability with
   no example is untested end to end
-- **Finish with `bun run ci`.** Not `bun run test`, and not `build` plus `lint`
+- **Finish with `bun run ci`.** Not `bun run test`, and not `build` plus `lint:check`
   plus `typecheck`: those miss `format:check`, `gen:readme --check`,
   `check:scaffolds`, the examples, the tour and the docs suite, which is the set
   that used to turn a finished change into a red pipeline

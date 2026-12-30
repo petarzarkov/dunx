@@ -70,21 +70,6 @@ class EchoController {
 })
 class EchoModule {}
 
-/**
- * Bun's types declare `expect().rejects.toThrow()` as returning `void`, which
- * oxlint's `await-thenable` reads as an awaited non-promise. The rejection is read
- * directly instead, as core's own suites do.
- */
-const rejectionMessage = async (promise: Promise<unknown>): Promise<string> => {
-  const error = await promise.then(
-    () => undefined,
-    (reason: unknown) => reason,
-  );
-  if (!(error instanceof Error))
-    throw new Error('expected the promise to reject with an Error');
-  return error.message;
-};
-
 let server: TestServer;
 
 beforeAll(async () => {
@@ -154,10 +139,10 @@ describe('createTestServer()', () => {
   });
 
   it('explains itself when json() meets a response that is not JSON', async () => {
-    expect(await rejectionMessage(server.json('echo/nothing'))).toContain(
+    await expect(server.json('echo/nothing')).rejects.toThrow(
       'GET /echo/nothing answered 204 with an empty body',
     );
-    expect(await rejectionMessage(server.json('echo/page'))).toContain(
+    await expect(server.json('echo/page')).rejects.toThrow(
       'answered 200 with a text/html body',
     );
   });
@@ -225,7 +210,7 @@ describe('createTestServer() options', () => {
     await fixture.close();
     await fixture.app.closed;
 
-    expect(await rejectionMessage(fetch(new URL('echo', url)))).toBeTruthy();
+    await expect(fetch(new URL('echo', url))).rejects.toThrow();
   });
 });
 

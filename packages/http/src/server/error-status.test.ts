@@ -29,7 +29,7 @@ const map = async (
   error: unknown,
   logger: Logger = new ConsoleLogger(),
 ): Promise<{ status: number; body: Record<string, unknown> }> => {
-  const response = await errorMapper(logger)(error, new Request('http://x/'));
+  const response = errorMapper(logger)(error, new Request('http://x/'));
   return {
     status: response.status,
     body: (await response.json()) as Record<string, unknown>,

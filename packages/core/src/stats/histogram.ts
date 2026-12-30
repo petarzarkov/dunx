@@ -7,6 +7,7 @@ import { createHistogram, type RecordableHistogram } from 'node:perf_hooks';
  */
 export interface HistogramSnapshot {
   readonly count: number;
+  /** `min` and `max` are bucket edges from Bun 1.5.0: exact to 2047, then within 0.1%. */
   readonly min?: number;
   readonly max?: number;
   readonly p50?: number;

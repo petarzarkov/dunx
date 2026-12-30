@@ -54,7 +54,7 @@
   "devDependencies": {
     "@dunx/core": "workspace:*",
     "@dunx/http": "workspace:*",
-    "better-auth": "1.7.28",
+    "better-auth": "1.7.32",
     "drizzle-orm": "0.45.4"
   },
   "peerDependencies": {

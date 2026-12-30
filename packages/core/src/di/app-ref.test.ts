@@ -30,7 +30,7 @@ describe('AppRef', () => {
     })
     class Root {}
 
-    expect(AppFactory.create(Root)).rejects.toThrow(
+    await expect(AppFactory.create(Root)).rejects.toThrow(
       /AppRef was read during construction/,
     );
   });
@@ -46,7 +46,7 @@ describe('AppRef', () => {
     })
     class Root {}
 
-    expect(AppFactory.create(Root)).rejects.toThrow(
+    await expect(AppFactory.create(Root)).rejects.toThrow(
       /Read it in onBeforeInit\(\) or onInit\(\)/,
     );
   });

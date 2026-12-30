@@ -25,7 +25,7 @@ describe('the message for a token nothing visible binds', () => {
     })
     class Root {}
 
-    expect(AppFactory.create(Root)).rejects.toThrow(
+    await expect(AppFactory.create(Root)).rejects.toThrow(
       /Nothing in the module graph declares it\. Bind it with provide\(\)/,
     );
   });
@@ -44,11 +44,11 @@ describe('the message for a token nothing visible binds', () => {
 
     const failure = AppFactory.create(Root);
 
-    expect(failure).rejects.toThrow(/"Vault" declares it/);
-    expect(failure).rejects.toThrow(
+    await expect(failure).rejects.toThrow(/"Vault" declares it/);
+    await expect(failure).rejects.toThrow(
       /imports that module, but it does not export/,
     );
-    expect(failure).rejects.toThrow(/Add .* to that module's exports/);
+    await expect(failure).rejects.toThrow(/Add .* to that module's exports/);
   });
 
   /**
@@ -75,9 +75,9 @@ describe('the message for a token nothing visible binds', () => {
 
     const failure = AppFactory.create(Root);
 
-    expect(failure).rejects.toThrow(/"Vault" declares it/);
-    expect(failure).rejects.toThrow(/"Consumer" does not import it/);
-    expect(failure).rejects.toThrow(/or give it global: true/);
+    await expect(failure).rejects.toThrow(/"Vault" declares it/);
+    await expect(failure).rejects.toThrow(/"Consumer" does not import it/);
+    await expect(failure).rejects.toThrow(/or give it global: true/);
   });
 
   test('names every module that declares it, not just the first', async () => {
@@ -97,7 +97,7 @@ describe('the message for a token nothing visible binds', () => {
 
     const failure = AppFactory.create(Root);
 
-    expect(failure).rejects.toThrow(/"First", "Second"/);
+    await expect(failure).rejects.toThrow(/"First", "Second"/);
   });
 
   test('names the module that was asking', async () => {
@@ -108,6 +108,6 @@ describe('the message for a token nothing visible binds', () => {
     })
     class Root {}
 
-    expect(AppFactory.create(Root)).rejects.toThrow(/in module "Root"/);
+    await expect(AppFactory.create(Root)).rejects.toThrow(/in module "Root"/);
   });
 });

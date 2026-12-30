@@ -42,6 +42,17 @@ Bun 1.4.0 lost these records when the plugin and `compile` ran in one pass, so
 you had to bundle first and then compile the output. Bun 1.4.1 fixed it, and it is
 the minimum version dunx supports.
 
+## The binary is trimmed
+
+`compile: { trim: true }` leaves out the Bun and Node.js APIs the app never
+reaches. On Bun 1.5.0 that takes the file from 153.7 MB to 84.7 MB, and an older Bun
+ignores the option. Calling something that was removed throws `ERR_FEATURE_REMOVED`,
+which `bun test` on the source cannot catch, so `bun run test` runs the executable.
+If a build drops something you need, name it: `trim: { allow: ['sqlite'] }`.
+
+Bun marks `trim` experimental. `aot: true` takes the file to 55.3 MB and is
+experimental too; this example does not use it.
+
 ## The version comes from a JSON import
 
 [`src/config/settings.ts`](./src/config/settings.ts) reads the version with
@@ -60,11 +71,10 @@ working.
 
 ## Running the binary
 
-Run it from a directory without this example's `bunfig.toml`. A standalone bun
-executable still reads `preload` from the working directory's bunfig and tries to
-load `@dunx/transform/preload`, which the binary no longer needs and cannot
-resolve. A deployment host has no such file, so this is only a concern inside the
-repo; the test runs the binary from a temp directory for the same reason.
+A trimmed executable does not read `bunfig.toml`. One built without `trim`, or by a
+Bun older than 1.5.0, reads `preload` from the working directory's bunfig and stops
+at `preload not found: "@dunx/transform/preload"`. A deployment host has no such
+file, and the test runs the binary from a temp directory to match.
 
 ## Constructor injection
 

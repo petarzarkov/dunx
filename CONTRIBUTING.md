@@ -12,12 +12,14 @@ which routes it to a private advisory rather than a public issue.
 
 ## Prerequisites
 
-**Bun 1.4.4 or newer, and nothing else.** Bun is the runtime, the test runner, the
-bundler, the package manager, the type checker and the formatter.
+**Bun 1.5.0 or newer, and nothing else.** Bun is the runtime, the test runner, the
+bundler, the package manager, the type checker, the linter and the formatter. An
+older Bun has no `bun lint`, and the commit hook fails on it with
+`Script not found "lint"`.
 
 ```bash
 curl -fsSL https://bun.sh/install | bash
-bun --version   # CI pins 1.4.4
+bun --version   # CI pins 1.5.0
 ```
 
 `npm`, `npx`, `yarn` and `pnpm` are never used in this repo. Run tools with
@@ -75,13 +77,13 @@ Run these before you push. CI runs the same set, in this order.
 | Command                | What it does                                                                |
 | ---------------------- | --------------------------------------------------------------------------- |
 | `bun run build`        | Topological build of every workspace, JS plus `.d.ts`                       |
-| `bun run lint:check`   | oxlint, no fixing                                                           |
+| `bun run lint:check`   | `bun lint`, no fixing                                                       |
 | `bun run format:check` | `bun fmt --check`, no writing                                               |
 | `bun run typecheck`    | `bun check` in every workspace                                              |
 | `bun run test:cov`     | One root run over `./packages ./scripts`, then rebuilds the coverage report |
 | `bun run test`         | Every workspace's own suite, bailing on first failure                       |
 
-`bun run lint` and `bun run format` are the fixing variants. **CI runs the
+`bun run lint:fix` and `bun run format` are the fixing variants. **CI runs the
 `:check` variants**: an auto-fixing CI step would let a violation pass
 green and never reach the repo. Use the fixing ones locally, commit the result.
 
@@ -237,7 +239,7 @@ record what you verify.
 These will fail CI or a review. Most are mechanically checked.
 
 - **No `enum`, and no `const enum`.** Enforced by `dunx/no-enum` in
-  `scripts/oxlint-plugin.js`. An enum is the one TypeScript construct that cannot
+  `scripts/lint-plugin.ts`. An enum is the one TypeScript construct that cannot
   be erased: it emits a runtime object with reverse mappings. Use a frozen object
   plus an indexed-access union, exporting one name for both the value and the type:
 
@@ -278,7 +280,7 @@ replacement.
 - **`"type": "module"` in every package manifest.** Without it
   `verbatimModuleSyntax` raises `TS1287` against ESM syntax. ESM only: no CommonJS
   output, no second tsconfig per package.
-- **No file over 500 lines.** `max-lines` in `.oxlintrc.json` is an error, so
+- **No file over 500 lines.** `max-lines` in `bunfig.toml` is an error, so
   `lint:check` fails on the 501st line, tests included. Split before you reach it.
 - **Standard TC39 decorators only.** The root tsconfig does not set
   `experimentalDecorators` or `emitDecoratorMetadata`, and `reflect-metadata` and
@@ -290,13 +292,13 @@ replacement.
 It has its own tsconfig, it is excluded from every other project, and the
 subject registry reaches it by string path so no compiler crosses the boundary.
 
-- **No ESLint, no Biome and no Prettier.** The linter is oxlint (`.oxlintrc.json`)
-  and the formatter is `bun fmt`, which reads `.oxfmtrc.json` and prints what oxfmt
-  prints. Repo-local rules live in
-  `scripts/oxlint-plugin.js`, the one file in this repo that is not TypeScript, in
-  the repo: oxlint loads a JS plugin by spawning Node rather than Bun, so a `.ts`
-  file there dies with `ERR_UNKNOWN_FILE_EXTENSION`. `@ts-check` plus JSDoc keeps it
-  typed.
+- **No ESLint, no Biome and no Prettier.** The linter is `bun lint`, configured by
+  `[lint]` in `bunfig.toml` on top of Bun's default rules. The formatter is
+  `bun fmt`, which reads `.oxfmtrc.json` and prints what oxfmt prints. Repo-local
+  rules live in `scripts/lint-plugin.ts`.
+- **Do not name a `package.json` script `lint`.** It takes precedence over the
+  built-in, and on a Bun before 1.5.0 a `lint` script that calls `bun lint` calls
+  itself without end.
 - **No section-divider comments.** If a file needs sections, it needs to be more
   than one file.
 - TypeScript is `strict`, plus `noUncheckedIndexedAccess`,

@@ -335,7 +335,7 @@ describe.if(live)('a worker against a live server', () => {
   });
 
   it('rejects a second start()', async () => {
-    expect(worker.start()).rejects.toThrow(/already run/);
+    await expect(worker.start()).rejects.toThrow(/already run/);
   });
 });
 
@@ -371,7 +371,7 @@ describe.if(live)('shutdown', () => {
   it('resolves closed once, however often shutdown is called', async () => {
     const worker = await WorkerFactory.create(moduleWith([Reports]));
     await Promise.all([worker.shutdown(), worker.shutdown()]);
-    expect(worker.closed).resolves.toBeUndefined();
+    await expect(worker.closed).resolves.toBeUndefined();
   });
 });
 

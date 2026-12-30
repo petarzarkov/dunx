@@ -25,7 +25,9 @@ const started = performance.now();
 const compiled = await Bun.build({
   entrypoints: [join(DIR, 'src/main.ts')],
   target: 'bun',
-  compile: { outfile },
+  // Leaves out the Bun and Node.js APIs the app never reaches. Bun calls it
+  // experimental, so the tests run the executable rather than the source.
+  compile: { outfile, trim: true },
   plugins: [depsPlugin],
   minify: true,
   // A stack trace is never read off a shipped binary, and debug symbols would add

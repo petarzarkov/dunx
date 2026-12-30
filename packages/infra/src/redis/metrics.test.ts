@@ -26,8 +26,8 @@ describe('RedisMetrics', () => {
   it('keys one series per verb and totals across them', () => {
     const metrics = new RedisMetrics();
     metrics.observe('GET', 1_000);
-    metrics.observe('GET', 3_000);
-    metrics.observe('SET', 2_000);
+    metrics.observe('GET', 2_000);
+    metrics.observe('SET', 1_500);
 
     const report = metrics.snapshot();
     expect(report.total).toBe(3);
@@ -35,7 +35,7 @@ describe('RedisMetrics', () => {
     const byCommand = new Map(report.commands.map((c) => [c.command, c]));
     expect(byCommand.get('GET')?.count).toBe(2);
     expect(byCommand.get('GET')?.duration.count).toBe(2);
-    expect(byCommand.get('GET')?.duration.max).toBe(3_000);
+    expect(byCommand.get('GET')?.duration.max).toBe(2_000);
     expect(byCommand.get('SET')?.count).toBe(1);
   });
 
@@ -73,12 +73,12 @@ describe('RedisMetrics', () => {
   it('keeps counting a verb it already has a series for', () => {
     const metrics = new RedisMetrics();
     for (let at = 0; at < 200; at += 1) metrics.observe(`VERB-${at}`, 1_000);
-    metrics.observe('VERB-0', 5_000);
+    metrics.observe('VERB-0', 2_000);
 
     const report = metrics.snapshot();
     const first = report.commands.find((one) => one.command === 'VERB-0');
     expect(first?.count).toBe(2);
-    expect(first?.duration.max).toBe(5_000);
+    expect(first?.duration.max).toBe(2_000);
     expect(report.commands).toHaveLength(129);
   });
 
@@ -108,7 +108,7 @@ describe('the command seam', () => {
     const redis = new Redis(offline, metrics);
 
     await expect(redis.get('missing')).rejects.toThrow();
-    await redis.onShutdown();
+    redis.onShutdown();
 
     const report = metrics.snapshot();
     expect(report.total).toBe(1);
@@ -122,7 +122,7 @@ describe('the command seam', () => {
     const redis = new Redis(offline, metrics);
 
     await expect(redis.send('client', ['id'])).rejects.toThrow();
-    await redis.onShutdown();
+    redis.onShutdown();
 
     expect(metrics.snapshot().commands[0]?.command).toBe('CLIENT');
   });
@@ -136,7 +136,7 @@ describe('the command seam', () => {
     for (let at = 0; at < 200; at += 1) {
       await expect(redis.send(`verb-${at}`)).rejects.toThrow();
     }
-    await redis.onShutdown();
+    redis.onShutdown();
 
     const report = metrics.snapshot();
     expect(report.total).toBe(200);
@@ -146,7 +146,7 @@ describe('the command seam', () => {
   it('records nothing when no metrics were bound', async () => {
     const redis = new Redis(offline);
     await expect(redis.get('missing')).rejects.toThrow();
-    await redis.onShutdown();
+    redis.onShutdown();
   });
 
   it.if(live)('times a command that succeeds', async () => {
@@ -154,7 +154,7 @@ describe('the command seam', () => {
     const redis = new Redis(new RedisOptions({ url }), metrics);
 
     await redis.ping();
-    await redis.onShutdown();
+    redis.onShutdown();
 
     const report = metrics.snapshot();
     expect(report.errors).toBe(0);

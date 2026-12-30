@@ -60,7 +60,7 @@
     "@dunx/core": "workspace:*",
     "@dunx/http": "workspace:*",
     "@dunx/testing": "workspace:*",
-    "@scalar/api-reference": "1.85.0",
+    "@scalar/api-reference": "1.89.0",
     "swagger-ui-dist": "5.36.0",
     "zod": "4.6.7"
   },

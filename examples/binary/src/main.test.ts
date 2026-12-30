@@ -43,11 +43,9 @@ describe('compiled binary', () => {
   });
 
   /**
-   * Run from a directory without the example's `bunfig.toml`. A standalone bun
-   * executable still reads `preload` from the cwd's bunfig, and would try to load
-   * `@dunx/transform/preload` - which the binary no longer needs (its dependency
-   * records are baked in) and cannot resolve. A deployment host has no such
-   * bunfig; the temp dir stands in for one.
+   * Run from a directory without the example's `bunfig.toml`, as a deployment host
+   * would. A trimmed executable ignores that file, but Bun before 1.5.0 does not
+   * trim, and there the binary would try to load `@dunx/transform/preload` and fail.
    */
   const runFromHost = async (
     ...args: string[]

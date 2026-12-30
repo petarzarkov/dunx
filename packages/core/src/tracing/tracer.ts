@@ -1,6 +1,6 @@
 import type { TraceIds } from '../logger/traceparent.js';
 
-/** OpenTelemetry's span kinds, as strings: oxlint bans `enum`. */
+/** OpenTelemetry's span kinds, as strings: the linter bans `enum`. */
 export type SpanKind =
   | 'server'
   | 'client'
