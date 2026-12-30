@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
  * `no-em-dash.test.ts` enforces the dash rule: as a test over every tracked
  * Markdown file rather than as advice a reviewer has to remember.
  *
- * oxlint cannot do this for the same reason it cannot do the dashes. These are
+ * `bun lint` cannot do this for the same reason it cannot do the dashes. These are
  * prose defects in Markdown, and a linter that only reads TypeScript would see
  * none of them.
  *

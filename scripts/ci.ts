@@ -210,7 +210,7 @@ export const PHASES: readonly Phase[] = Object.freeze([
     summary: 'Lint, format, types and the generated README blocks',
     concurrent: true,
     steps: [
-      // The check variants, never `lint`/`format`: those fix in place, which
+      // The check variants, never `lint:fix`/`format`: those fix in place, which
       // would let a violation pass and never reach the repo.
       { name: 'lint', run: ['bun', 'run', 'lint:check'] },
       { name: 'format', run: ['bun', 'run', 'format:check'] },

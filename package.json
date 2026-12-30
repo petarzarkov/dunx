@@ -28,8 +28,8 @@
     "ci": "bun ./scripts/ci.ts",
     "test": "bun run --parallel --filter '*' test",
     "test:cov": "bun test ./packages ./tools ./scripts --coverage --parallel --path-ignore-patterns='**/templates/**' --path-ignore-patterns='**/tmp/**' && bun run gen:cov",
-    "lint": "oxlint --fix .",
-    "lint:check": "oxlint --max-warnings 0 .",
+    "lint:fix": "bun lint --fix",
+    "lint:check": "bun lint --max-warnings 0",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
     "typecheck": "bun run --parallel --filter '*' typecheck",
@@ -48,8 +48,6 @@
     "@stagelint/stagelint": "0.2.4",
     "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
-    "oxlint": "1.100.0",
-    "oxlint-tsgolint": "7.1.2000",
     "typescript": "7.1.2"
   }
 }

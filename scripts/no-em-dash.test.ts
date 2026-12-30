@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test';
 import { $ } from 'bun';
 
 /**
- * Enforces the CLAUDE.md rule banning em and en dashes. oxlint cannot do this:
- * the characters turn up in prose, Markdown and generated JSON far more often
+ * Enforces the CLAUDE.md rule banning em and en dashes. `bun lint` cannot do
+ * this: the characters turn up in prose, Markdown and generated JSON far more often
  * than in code, and a linter that only reads TypeScript would miss almost all of
  * them.
  *

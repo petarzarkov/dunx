@@ -12,8 +12,8 @@ summary at the end: it counts the steps, names every failure and prints its
 output. Fix, then rerun. While iterating on one failure, `bun run ci <phase>`
 runs just that phase; `bun run ci --list` names them.
 
-Do not stand in `bun run build`, `bun run lint`, `bun run typecheck` and
-`bun run test` for it. `lint` and `format` fix in place, so they pass where CI
+Do not stand in `bun run build`, `bun run lint:fix`, `bun run typecheck` and
+`bun run test` for it. `lint:fix` and `format` fix in place, so they pass where CI
 fails, and those four miss `format:check`, `gen:readme --check`,
 `check:scaffolds`, every example, the tour, the docs suite and the coverage
 model.

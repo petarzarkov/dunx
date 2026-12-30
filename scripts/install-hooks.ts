@@ -51,7 +51,7 @@ const BUN_ON_PATH =
 const PRE_COMMIT = `#!/usr/bin/env sh
 # Managed by scripts/install-hooks.ts. Edit that, not this.
 #
-# stagelint runs oxlint and bun fmt over the staged files per .stagelint.yml. It
+# stagelint runs bun lint and bun fmt over the staged files per .stagelint.yml. It
 # three-way merges a formatter's rewrite into a partially staged file, so an
 # unstaged edit in the same file no longer blocks the commit the way lint-staged
 # did.
