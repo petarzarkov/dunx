@@ -543,10 +543,8 @@ Every package manifest needs `"type": "module"`. Without it,
 - `bun run lint` / `bun run format` fix in place; `lint:check` / `format:check`
   do not and are what CI runs.
 - **`lint:check` is `oxlint --max-warnings 0`.** A warning fails it, the same as an
-  error. `typescript/await-thenable` is `off` for test files, because `bun-types`
-  types every matcher `: void` so `await expect(...).rejects.toThrow()` reads as
-  awaiting nothing - measured, in docs/bun-apis.md. `max-lines` is 500, raised to
-  800 for test files where length is usually more cases rather than more branches.
+  error. `max-lines` is 500, raised to 800 for test files where length is usually
+  more cases rather than more branches.
 - **Git hooks are `scripts/install-hooks.ts` plus `stagelint`. There is no husky
   and no lint-staged.** `prepare` runs the script, which writes `pre-commit` and
   `pre-push` into the repository's hooks directory; `.stagelint.yml` says what

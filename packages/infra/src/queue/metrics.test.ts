@@ -44,16 +44,16 @@ describe('QueueMetrics', () => {
   it('keys one series per queue and job name', () => {
     const metrics = new QueueMetrics();
     metrics.observePublish('emails', 'welcome', 1_000);
-    metrics.observePublish('emails', 'welcome', 3_000);
-    metrics.observePublish('emails', 'digest', 2_000);
-    metrics.observePublish('reports', 'welcome', 2_000);
+    metrics.observePublish('emails', 'welcome', 2_000);
+    metrics.observePublish('emails', 'digest', 1_500);
+    metrics.observePublish('reports', 'welcome', 1_500);
 
     const report = metrics.snapshot();
     expect(report.published).toBe(4);
     expect(report.jobs).toHaveLength(3);
     expect(statsFor(metrics, 'emails', 'welcome').published).toBe(2);
     expect(statsFor(metrics, 'emails', 'welcome').publishDuration.max).toBe(
-      3_000,
+      2_000,
     );
     expect(statsFor(metrics, 'reports', 'welcome').published).toBe(1);
   });

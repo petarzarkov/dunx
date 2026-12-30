@@ -124,8 +124,8 @@ See [Metrics](../../docs/guide/24-metrics.md).
 
 ## Verified against
 
-Bun 1.4.2, drizzle-orm 0.45.2, bullmq 6.0.5, rabbitmq-client 5.0.8, resend 6.28.0,
-nodemailer 10.0.9 and @react-email/render 2.1.0. Bun's
+Bun 1.5.0, drizzle-orm 0.45.4, bullmq 6.9.8, rabbitmq-client 5.2.0, resend 6.51.2,
+nodemailer 11.4.1 and @react-email/render 2.3.2. Bun's
 documentation is incomplete
 across every area here, so the behaviour was measured rather than read. The
 evidence is in [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and

@@ -29,7 +29,7 @@ describe('Redis command spans', () => {
     const metrics = new RedisMetrics();
     const redis = new Redis(offline, metrics, new OtelTracer());
     const spans = await traced(() => redis.get('user:42:session'));
-    await redis.onShutdown();
+    redis.onShutdown();
 
     expect(spans).toHaveLength(1);
     const [span] = spans;
@@ -50,7 +50,7 @@ describe('Redis command spans', () => {
   it('opens none under the no-op tracer', async () => {
     const redis = new Redis(offline, undefined, new NoopTracer());
     const spans = await traced(() => redis.send('client', ['id']));
-    await redis.onShutdown();
+    redis.onShutdown();
     expect(spans).toHaveLength(0);
   });
 

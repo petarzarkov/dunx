@@ -271,7 +271,7 @@ describe('versioning off', () => {
   });
 
   test('a declared version is a boot error naming the handler', async () => {
-    expect(serve({})).rejects.toThrow(
+    await expect(serve({})).rejects.toThrow(
       "UsersV1Controller.one() declares version 1, but versioning is off. Set HttpOptions.versioning: { type: 'uri' }.",
     );
   });
@@ -320,7 +320,7 @@ describe('RouteVersioning', () => {
     @Module({ controllers: [Versioned, Literal] })
     class Colliding {}
 
-    expect(serve({ versioning: uri }, Colliding)).rejects.toThrow(
+    await expect(serve({ versioning: uri }, Colliding)).rejects.toThrow(
       'Route collision: GET /v1/users is declared by Versioned.list and by Literal.list',
     );
   });

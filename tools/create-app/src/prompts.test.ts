@@ -315,8 +315,7 @@ describe('PromptRunner', () => {
     );
     tty.send(Press.interrupt);
 
-    expect(pending).rejects.toBeInstanceOf(CancelledError);
-    await pending.catch(() => undefined);
+    await expect(pending).rejects.toBeInstanceOf(CancelledError);
     expect(tty.closed).toBe(1);
     expect(tty.writes.join('')).toContain(`${CSI}?25h`);
     expect(tty.last()).not.toContain('Features');
@@ -329,8 +328,7 @@ describe('PromptRunner', () => {
     );
     tty.send(Press.escape);
 
-    expect(pending).rejects.toBeInstanceOf(CancelledError);
-    await pending.catch(() => undefined);
+    await expect(pending).rejects.toBeInstanceOf(CancelledError);
   });
 
   test('keys behind the answer in one chunk are ignored', async () => {

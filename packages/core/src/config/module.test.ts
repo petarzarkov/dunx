@@ -78,7 +78,7 @@ describe('ConfigModule', () => {
     class Root {}
 
     // The app owns validation, so it owns the message - dunx does not restate it.
-    expect(AppFactory.create(Root)).rejects.toThrow(
+    await expect(AppFactory.create(Root)).rejects.toThrow(
       'PORT must be a port number, got undefined',
     );
   });

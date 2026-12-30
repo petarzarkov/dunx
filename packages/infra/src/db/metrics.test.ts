@@ -63,11 +63,11 @@ describe('QueryMetrics classification', () => {
     const metrics = new QueryMetrics();
     // Identifiers, so redaction leaves them and truncation is what bites.
     const columns = Array.from({ length: 80 }, (_, i) => `"c${i}"`).join(', ');
-    metrics.observe(`select ${columns} from t`, 9_000);
+    metrics.observe(`select ${columns} from t`, 2_000);
     metrics.observe('select 1', 1_000);
     const slowest = metrics.snapshot().operations[0]?.slowest;
     expect(slowest).toHaveLength(200);
-    expect(metrics.snapshot().operations[0]?.duration.max).toBe(9_000);
+    expect(metrics.snapshot().operations[0]?.duration.max).toBe(2_000);
   });
 
   it('redacts before truncating, so a long literal cannot survive', () => {

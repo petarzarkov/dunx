@@ -39,9 +39,9 @@ describe('RequestMetrics', () => {
     // The same frozen context every request on that route is handed, which is
     // what `buildContext` makes once at boot.
     const users = contextFor({ path: '/users/:id' });
-    metrics.observe(users, 200, 1_000_000);
-    metrics.observe(users, 200, 2_000_000);
-    metrics.observe(users, 404, 500_000);
+    metrics.observe(users, 200, 1_000);
+    metrics.observe(users, 200, 2_000);
+    metrics.observe(users, 404, 500);
 
     const { routes } = metrics.snapshot();
     expect(routes).toHaveLength(1);
@@ -50,7 +50,7 @@ describe('RequestMetrics', () => {
     expect(routes[0]?.count).toBe(3);
     expect(routes[0]?.byStatus).toEqual({ '200': 2, '404': 1 });
     expect(routes[0]?.duration.count).toBe(3);
-    expect(routes[0]?.duration.max).toBe(2_000_000);
+    expect(routes[0]?.duration.max).toBe(2_000);
   });
 
   it('separates two routes, and two methods on one path', () => {

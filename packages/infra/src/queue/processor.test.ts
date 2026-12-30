@@ -133,7 +133,7 @@ describe('JobProcessor.handle', () => {
     /** Rethrown always: bullmq owns the retry, the backoff and the attempt count,
      * and swallowing it would mark a job completed that did nothing. */
     it('rethrows so bullmq can retry it', async () => {
-      expect(failing()).rejects.toThrow('handler exploded');
+      await expect(failing()).rejects.toThrow('handler exploded');
     });
 
     it('reports it through the bound Logger and the job log both', async () => {

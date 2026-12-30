@@ -52,6 +52,14 @@ const original = {
     globalThis.HTMLElement.prototype,
     'offsetHeight',
   ),
+  clientWidth: Object.getOwnPropertyDescriptor(
+    globalThis.HTMLElement.prototype,
+    'clientWidth',
+  ),
+  clientHeight: Object.getOwnPropertyDescriptor(
+    globalThis.HTMLElement.prototype,
+    'clientHeight',
+  ),
   observer: globalThis.ResizeObserver,
 };
 
@@ -68,6 +76,8 @@ const restore = (): void => {
   put(globalThis.Element.prototype, 'getBoundingClientRect', original.rect);
   put(globalThis.HTMLElement.prototype, 'offsetWidth', original.width);
   put(globalThis.HTMLElement.prototype, 'offsetHeight', original.height);
+  put(globalThis.HTMLElement.prototype, 'clientWidth', original.clientWidth);
+  put(globalThis.HTMLElement.prototype, 'clientHeight', original.clientHeight);
   globalThis.ResizeObserver = original.observer;
 };
 
@@ -102,6 +112,15 @@ const layout = (): void => {
     get(this: HTMLElement) {
       return isWrapper(this) ? HEIGHT : 12;
     },
+  });
+  // What recharts 3.11.3 sizes its container from, in place of the observer entry.
+  Object.defineProperty(globalThis.HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get: () => WIDTH,
+  });
+  Object.defineProperty(globalThis.HTMLElement.prototype, 'clientHeight', {
+    configurable: true,
+    get: () => HEIGHT,
   });
   globalThis.ResizeObserver = class {
     constructor(private readonly cb: ResizeObserverCallback) {}

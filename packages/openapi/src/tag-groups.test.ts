@@ -243,7 +243,7 @@ describe('a tag in no group', () => {
 
 describe('a hierarchy no viewer can draw', () => {
   it('rejects a tag in two groups', async () => {
-    expect(
+    await expect(
       documentFor({
         tagGroups: [
           { name: 'Directory', tags: ['Users'] },
@@ -256,7 +256,7 @@ describe('a hierarchy no viewer can draw', () => {
   });
 
   it('rejects a 3.2 group listing itself', async () => {
-    expect(
+    await expect(
       documentFor({
         tagGroups: [{ name: 'Users', tags: ['Users'] }],
         specVersion: '3.2.0',
@@ -274,7 +274,7 @@ describe('a hierarchy no viewer can draw', () => {
   });
 
   it('rejects two groups listing each other', async () => {
-    expect(
+    await expect(
       documentFor({
         tagGroups: [
           { name: 'Directory', tags: ['Analytics'] },

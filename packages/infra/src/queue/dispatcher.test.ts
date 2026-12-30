@@ -88,7 +88,9 @@ describe('JobDispatcher', () => {
       }),
     ]);
 
-    expect(dispatcher.dispatch(job('emails', 'welcome'))).rejects.toBe(cause);
+    await expect(dispatcher.dispatch(job('emails', 'welcome'))).rejects.toBe(
+      cause,
+    );
   });
 
   it('fails a handler that outruns jobTimeoutMs', async () => {

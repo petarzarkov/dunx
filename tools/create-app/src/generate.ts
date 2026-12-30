@@ -89,9 +89,9 @@ export const THIRD_PARTY: Readonly<Record<string, string>> = Object.freeze({
   zod: '4.6.7',
   'swagger-ui-dist': '5.36.0',
   'drizzle-orm': '0.45.4',
-  'better-auth': '1.7.28',
-  bullmq: '6.7.10',
-  ioredis: '6.1.0',
+  'better-auth': '1.7.32',
+  bullmq: '6.9.8',
+  ioredis: '6.2.0',
   '@opentelemetry/api': '1.10.0',
 });
 

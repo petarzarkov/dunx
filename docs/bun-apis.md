@@ -15,29 +15,31 @@ re-probing it.
 
 ## Findings by Bun version
 
-`engines.bun` is `>=1.4.3`. CI pins 1.4.4 and the deployment guide's image names
-it. `engines` stays at 1.4.3 because nothing shipped needs 1.4.4, and `@types/bun`
-has no 1.4.4 to floor a peer on. The entries named in the 1.4.4 row were re-probed
-on 1.4.4 (rev 38afee6c8) against 1.4.3.
+`engines.bun` is `>=1.4.3`. CI pins 1.5.0, and so do the full example's images and
+the deployment guide's. `engines` stays at 1.4.3 because nothing shipped needs
+1.5.0. The entries named in the 1.5.0 row were probed on 1.5.0 (rev 9749a871a)
+against 1.4.5 (rev a7733435c).
 
-| Bun                   | Fixed or changed on this version                                                                                                                                                                                                                                                                                                                                                                                                       | Found on this version, still open                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.3.14                | -                                                                                                                                                                                                                                                                                                                                                                                                                                      | [Redis](#redis) `psubscribe`; [`POSTGRES_URL` hijack](#postgres_url-in-the-environment-silently-overrides-an-explicit-url) and the [MySQL in-flight query](#an-in-flight-mysql-query-does-not-hold-the-event-loop-open); [`Bun.SQL.prototype`, `db.transaction()`, `prepare()`](#bunsql-and-bunsqlite); [`unref()` semantics](#settimeoutunref---the-semantics-a-forced-exit-depends-on)                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| 1.4.0 (rev 34cbb9a40) | [`Bun.color` raw newline](#buncolor---ansi-is-not-a-fixed-encoding); [`enterWith` segfault](#fixed-upstream); [SQLite `Date` stored as `NULL`](#bunsql-and-bunsqlite); [Redis pending connect outlives `close()`](#fixed-upstream); [`Bun.cron` honours `{ tz }` and flips the default zone](#buncron---14-honours--tz--and-changed-the-default-zone); Redis server error renamed `ERR_REDIS_SERVER_ERROR`; `{ create: false }` throws | [`writer()` truncation](#bunfile--bunwrite---writer-does-not-truncate); [`deflate` formats](#bundeflatesync-and-compressionstreamdeflate-disagree-on-the-format); [`onLoad` watch](#a-runtime-onload-plugin-drops-the-file-it-loads---unless-bun-reads-it) (worked around); [`fetch` `protocol: 'http2'`](#fetch-with-protocol-http2-throws-rather-than-falling-back); [`Bun.WebView` hash navigate](#bunwebview---a-headless-browser-in-the-runtime-and-one-trap); [parameter binding](#three-parameter-binding-gaps-between-bunsql-and-a-pg-shaped-library); [directory routes](#bunserve-directory-routes----dir--new-in-14); [OTel](#opentelemetry-on-14---require-only-and-it-never-sees-bunserve); [stdin line](#one-line-of-stdin-keeps-the-process-alive); [`errno`](#database-drivers-put-the-servers-error-code-in-errno-not-code) |
-| 1.4.1 (rev 4661e494f) | [`Bun.write` takes a stream](#bunwrite-takes-a-stream-and-it-is-the-whole-local-write-path); [`--coverage --parallel`](#--coverage---parallel-agrees-with-sequential); [HTTP/1.0 upgrade leak](#fixed-upstream) (1.4.0 only)                                                                                                                                                                                                           | [`NetworkSink.end(error)` commits](#networksinkenderror-commits-the-upload-rather-than-aborting-it)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| 1.4.2 (rev 744846f84) | [nested `run()` retention](#a-nested-asynclocalstoragerun-held-the-enclosing-store); [CMYK JPEG decode](#bunimage); [`bun build` `var`/`let` rename, `.json()` message](#fixed-upstream)                                                                                                                                                                                                                                               | [`idleTimeout` severs a stream](#idletimeout-severs-a-streaming-response-and-servertimeout-exempts-one); [`resolveSync` past `exports`](#bunresolvesync-reaches-packagepackagejson-past-an-exports-map); [`Bun.Glob` escapes `cwd`](#bunglobscan---cwd-is-where-a-pattern-starts-not-a-boundary); [transpiler cache](#the-transpiler-cache-is-content-keyed-across-paths-and-a-docs-failure-it-did-not-cause); [`Query` `then` runs twice](#a-bunsql-querys-then-runs-twice-per-await)                                                                                                                                                                                                                                                                                                                                                       |
-| 1.4.3 (rev c6da4a4d3) | `bun check`; [decorators and private fields](#decorators---a-compound-assignment-to-a-private-field-is-a-syntaxerror); [`?raw` in a worker](#bun-test---parallel-is-46x-and-changes-two-things); [Redis subscriber-mode and failed-`subscribe()` leaks](#bunredisclient---quirks-found-by-probing); [`CompressionStream` `level`](#compressionstream-takes-a-level-from-143)                                                           | -                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| 1.4.4 (rev 38afee6c8) | `bun fmt`; [raw arrays and `sql.array()` casts (#41242)](#three-parameter-binding-gaps-between-bunsql-and-a-pg-shaped-library); [`Query` `then` runs once](#a-bunsql-querys-then-runs-twice-per-await); [`bun:sqlite` refuses every `Date`](#bunsql-and-bunsqlite); [forced stop sends 1001, bare `close()` reads 1005](#bunserve-websocket--and-serverwebsocket)                                                                      | -                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Bun                   | Fixed or changed on this version                                                                                                                                                                                                                                                                                                                                                                                                                                   | Found on this version, still open                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.14                | -                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | [Redis](#redis) `psubscribe`; [`POSTGRES_URL` hijack](#postgres_url-in-the-environment-silently-overrides-an-explicit-url) and the [MySQL in-flight query](#an-in-flight-mysql-query-does-not-hold-the-event-loop-open); [`Bun.SQL.prototype`, `db.transaction()`, `prepare()`](#bunsql-and-bunsqlite); [`unref()` semantics](#settimeoutunref---the-semantics-a-forced-exit-depends-on)                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 1.4.0 (rev 34cbb9a40) | [`Bun.color` raw newline](#buncolor---ansi-is-not-a-fixed-encoding); [`enterWith` segfault](#fixed-upstream); [SQLite `Date` stored as `NULL`](#bunsql-and-bunsqlite); [Redis pending connect outlives `close()`](#fixed-upstream); [`Bun.cron` honours `{ tz }` and flips the default zone](#buncron---14-honours--tz--and-changed-the-default-zone); Redis server error renamed `ERR_REDIS_SERVER_ERROR`; `{ create: false }` throws                             | [`writer()` truncation](#bunfile--bunwrite---writer-does-not-truncate); [`deflate` formats](#bundeflatesync-and-compressionstreamdeflate-disagree-on-the-format); [`onLoad` watch](#a-runtime-onload-plugin-drops-the-file-it-loads---unless-bun-reads-it) (worked around); [`fetch` `protocol: 'http2'`](#fetch-with-protocol-http2-throws-rather-than-falling-back); [`Bun.WebView` hash navigate](#bunwebview---a-headless-browser-in-the-runtime-and-one-trap); [parameter binding](#three-parameter-binding-gaps-between-bunsql-and-a-pg-shaped-library); [directory routes](#bunserve-directory-routes----dir--new-in-14); [OTel](#opentelemetry-on-14---require-only-and-it-never-sees-bunserve); [stdin line](#one-line-of-stdin-keeps-the-process-alive); [`errno`](#database-drivers-put-the-servers-error-code-in-errno-not-code) |
+| 1.4.1 (rev 4661e494f) | [`Bun.write` takes a stream](#bunwrite-takes-a-stream-and-it-is-the-whole-local-write-path); [`--coverage --parallel`](#--coverage---parallel-agrees-with-sequential); [HTTP/1.0 upgrade leak](#fixed-upstream) (1.4.0 only)                                                                                                                                                                                                                                       | [`NetworkSink.end(error)` commits](#networksinkenderror-commits-the-upload-rather-than-aborting-it)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 1.4.2 (rev 744846f84) | [nested `run()` retention](#a-nested-asynclocalstoragerun-held-the-enclosing-store); [CMYK JPEG decode](#bunimage); [`bun build` `var`/`let` rename, `.json()` message](#fixed-upstream)                                                                                                                                                                                                                                                                           | [`idleTimeout` severs a stream](#idletimeout-severs-a-streaming-response-and-servertimeout-exempts-one); [`resolveSync` past `exports`](#bunresolvesync-reaches-packagepackagejson-past-an-exports-map); [`Bun.Glob` escapes `cwd`](#bunglobscan---cwd-is-where-a-pattern-starts-not-a-boundary); [transpiler cache](#the-transpiler-cache-is-content-keyed-across-paths-and-a-docs-failure-it-did-not-cause); [`Query` `then` runs twice](#a-bunsql-querys-then-runs-twice-per-await)                                                                                                                                                                                                                                                                                                                                                       |
+| 1.4.3 (rev c6da4a4d3) | `bun check`; [decorators and private fields](#decorators---a-compound-assignment-to-a-private-field-is-a-syntaxerror); [`?raw` in a worker](#bun-test---parallel-is-46x-and-changes-two-things); [Redis subscriber-mode and failed-`subscribe()` leaks](#bunredisclient---quirks-found-by-probing); [`CompressionStream` `level`](#compressionstream-takes-a-level-from-143)                                                                                       | -                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 1.4.4 (rev 38afee6c8) | `bun fmt`; [raw arrays and `sql.array()` casts (#41242)](#three-parameter-binding-gaps-between-bunsql-and-a-pg-shaped-library); [`Query` `then` runs once](#a-bunsql-querys-then-runs-twice-per-await); [`bun:sqlite` refuses every `Date`](#bunsql-and-bunsqlite); [forced stop sends 1001, bare `close()` reads 1005](#bunserve-websocket--and-serverwebsocket)                                                                                                  | -                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 1.5.0 (rev 9749a871a) | [`Bun.serve` and `Bun.build` default to production](#bunserve-and-bunbuild-default-to-production-from-150); [`expect().rejects` returns a promise](#expectrejects-returns-a-promise-from-150); [histogram `min` and `max` are bucket edges](#nodeperf_hooks-histograms---four-edges-unchanged-on-140); [Redis `connect()` timeout has its own code](#bunredisclient---quirks-found-by-probing); a missing `Bun.file` in a `Response` answers 404, where it was 500 | -                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
-On 1.4.4 these still reproduce: `writer()` not truncating, `fetch` with
-`protocol: 'http2'` against a cleartext peer or an h2c server, `idleTimeout`
-severing a stream at 12.0s, `resolveSync` past `exports`, `Bun.Glob` escaping
-`cwd`, a pooled `BEGIN`, and both gaps of directory routes, #40892 and #40893.
-1.4.4 closes #41242 (oven-sh/bun#45304), which lists #40942 as "not changed": a
-stringified document bound to `::json` is still a JSON string scalar.
+On 1.5.0 these still reproduce: `writer()` not truncating, `fetch` with
+`protocol: 'http2'` against a cleartext peer, `resolveSync` past `exports`,
+`Bun.Glob` escaping `cwd`, `idleTimeout` severing a stream at 12.0s, a pooled
+`BEGIN`, both gaps of directory routes, #40892 and #40893, and a stringified
+document bound to `::json` staying a JSON string scalar (#40942).
 
-`bun lint` is in the 1.4.4 binary but only canary builds expose it
-(oven-sh/bun#46438), so the linter is still oxlint.
+`bun lint` ships in 1.5.0 and reads `.oxlintrc.json`, `scripts/oxlint-plugin.js`
+included. On a tree with 34 violations it and oxlint 1.95 printed the same 34, in
+1.5 s against 3.2 s. The linter is still oxlint. A `lint` script in `package.json`
+takes precedence over the built-in, so from a shell it is `bun lint --no-script`.
 
 ## Runtime surface
 
@@ -147,6 +149,10 @@ Bun's side. Measured on 1.4.0: `record()` **11.1 ns**, `percentile(99)` **3.9 us
 | `percentiles`              | a `Map` of `bigint`, so `JSON.stringify` yields `{}` with **no error**           |
 | `toJSON`                   | absent under Bun                                                                 |
 
+From 1.5.0 `min` and `max` are the edges of their HDR bucket, the same values Node
+22 returns: exact up to 2047, and at most 0.078% out above it. `record(3000)` reads
+back `max` 3001, where 1.4.5 answered 3000 with a `p99` of 3001 above it.
+
 Serialising the `percentiles` Map is silent data loss; extracting a value and
 stringifying that throws `JSON.stringify cannot serialize BigInt`. `percentile(n)`
 returns a `number`.
@@ -156,6 +162,20 @@ under JSC (9.6 MB against 7.1 MB was one observed pair), so an assertion that
 `heapTotal >= heapUsed` fails intermittently.
 
 ## HTTP and WebSocket
+
+### `Bun.serve` and `Bun.build` default to production from 1.5.0
+
+`NODE_ENV` no longer selects the mode. `Bun.serve` is in development only under
+`--hot` or `--watch`, and `Bun.build` only when asked.
+
+| `Bun.serve`, `NODE_ENV` unset, a `fetch` that throws | 1.4.5                                       | 1.5.0                |
+| ---------------------------------------------------- | ------------------------------------------- | -------------------- |
+| Status and type                                      | 500 `text/html`                             | 500 `text/plain`     |
+| Body                                                 | 51 KB error page carrying the error message | 21 bytes, no message |
+
+dunx sets no `development` option, so an app deployed without `NODE_ENV=production`
+gets the 1.5.0 column. Keep setting it: it still selects which `.env` file loads and
+what better-auth checks.
 
 ### `idleTimeout` severs a streaming response, and `server.timeout()` exempts one
 
@@ -693,9 +713,15 @@ that entered subscriber mode, a failed `subscribe()`, and a retry timer. The
 package's suite keeps the spawned-process test that caught the first, since
 `bun test` exits the runner itself and would never see a hang.
 
-Real but missing from `bun-types`: `psubscribe`, `punsubscribe`, `pubsub`, `script`,
-`select`, `connected`, `bufferedAmount`, `onclose`, `onconnect`. Of these `pubsub`,
-`script` and `select` work and are reachable through `send()`.
+A server that accepts the socket and never replies fails with
+`ERR_REDIS_CONNECTION_TIMEOUT`: every command on 1.4.5 and 1.5.0, and `connect()`
+from 1.5.0, which was `ERR_REDIS_CONNECTION_CLOSED` before. A command in flight when
+`idleTimeout` expires gets `ERR_REDIS_IDLE_TIMEOUT`. `isConnectionError` covers all
+three.
+
+Real but missing from `bun-types` 1.5.0: `psubscribe`, `punsubscribe` and `select`.
+`select` works and is reachable through `send()`. `pubsub` and `script` were missing
+until 1.5.0 typed them.
 
 ### The SIGTERM hang is two leaks, and only one of them is bullmq's
 
@@ -1408,20 +1434,16 @@ A `*.fixture.ts` is counted like shipped code: `coverageSkipTestFiles` drops
 handlers nothing calls, held `@dunx/mcp` at 76.62% functions;
 `coveragePathIgnorePatterns` now covers `**/*.fixture.ts` and it reads 96.4%.
 
-### `expect(...).rejects` returns `undefined`, so the `await` is a no-op
+### `expect().rejects` returns a promise from 1.5.0
 
-`bun-types` declares every matcher `: void` and `rejects: Matchers<unknown>`, and the
-runtime agrees: `expect(Promise.reject(x)).rejects.toThrow()` evaluates to
-`undefined`. `await expect(...).rejects.toThrow()` awaits nothing;
-`typescript/await-thenable` fires on that at 19 sites here.
+Before 1.5.0 `bun-types` declared every matcher `: void` and the runtime returned
+`undefined`, so `await expect(...).rejects.toThrow()` awaited nothing. 1.5.0 types
+`rejects` and `resolves` as `AsyncMatchers` and returns a promise.
 
-The assertion holds without the `await`. All four combinations (settled or pending,
-correct or wrong expectation, awaited or not): Bun tracks the assertion against the
-running test and fails it either way, taking 5.53 ms for a promise that settles after
-5 ms. The `await`s stay, as the form Jest and Vitest readers expect and the only one
-that still asserts if Bun makes these matchers return a promise.
-`typescript/await-thenable` is `off` for `**/*.test.ts` and `**/*.test.tsx` in
-`.oxlintrc.json`.
+An assertion without the `await` still fails its test on both versions; the lines
+after it no longer wait for it. `typescript/no-floating-promises` reports one, and
+found 26 here on the upgrade. `typescript/await-thenable`, which had been off for
+test files because of the old types, is on again.
 
 ### `render()` has no auto-cleanup under `bun test`
 
@@ -1499,6 +1521,25 @@ take 15.4s, against a playwright install that was 150 MB of browser.
 
 ## Decorators, transpiler and plugins
 
+### A compiled binary grew by half on 1.5.0, and `trim` or `aot` takes it back
+
+`examples/binary` through `Bun.build({ compile, plugins: [depsPlugin] })`, running
+`pulse greet ada`, 25 runs each, median. Constructor injection resolves in every row.
+
+| Build                   | Size     | Run     |
+| ----------------------- | -------- | ------- |
+| 1.4.5                   | 104.2 MB | 23.0 ms |
+| 1.5.0                   | 153.7 MB | 19.7 ms |
+| 1.5.0, `trim: true`     | 84.7 MB  | 19.4 ms |
+| 1.5.0, `aot: true`      | 76.3 MB  | 5.7 ms  |
+| 1.5.0, `aot` and `trim` | 55.3 MB  | 5.3 ms  |
+
+Bun marks `trim` and `aot` experimental, and `examples/binary` uses neither. `aot`
+has no JIT, so a library that generates code at run time is interpreted: zod 4 needs
+`z.config({ jitless: true })`. It also warns `TS100064` on a dunx app, because the
+config loader imports a path that is not a constant. The bench server built with
+`aot` was ready in 12 ms against 35 ms, with no clear change in requests per second.
+
 ### Decorators - a compound assignment to a private field is a `SyntaxError`
 
 **Fixed in 1.4.3**, which lowers standard decorators without moving class members
@@ -1542,7 +1583,8 @@ onLoad reading with import(..., type: text)   RESTARTED   <- the fix
 - **The transform was never the cause.** Returning the file byte for byte broke the
   watcher identically; reading it behind Bun's back did it.
 - **The obvious repairs are dead ends.** Returning `undefined` to decline is a
-  `TypeError`; `watchFiles` is accepted and ignored; and `filter` is a path regex, so
+  `TypeError` until 1.5.0, where it loads the file as if no plugin matched, so a
+  1.5.0 floor would open that one; `watchFiles` is accepted and ignored; and `filter` is a path regex, so
   it cannot skip a file whose contents decide whether the transform applies.
 - **The fix is free.** `examples/full` boots in 353-365 ms through `import` against
   354-374 ms with `Bun.file`, 135 MB RSS either way, three runs each.

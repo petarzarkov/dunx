@@ -53,6 +53,15 @@ describe('Durations', () => {
     expect(Math.abs(Number(p99) - 9900) / 9900).toBeLessThan(0.001);
   });
 
+  it('never reports a max below its own p99, from Bun 1.5.0', () => {
+    const durations = new Durations();
+    durations.record(3000);
+
+    const { max, p99 } = durations.snapshot();
+    expect(Math.abs(Number(max) - 3000) / 3000).toBeLessThan(0.001);
+    if (Bun.semver.satisfies(Bun.version, '>=1.5.0')) expect(max).toBe(p99);
+  });
+
   it('returns to the empty shape after a reset', () => {
     const durations = new Durations();
     durations.record(500);

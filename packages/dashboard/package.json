@@ -54,12 +54,12 @@
     "typecheck": "bun check"
   },
   "devDependencies": {
-    "@bull-board/api": "9.14.0",
-    "@bull-board/bun": "9.14.0",
-    "@bull-board/ui": "9.14.0",
+    "@bull-board/api": "9.15.1",
+    "@bull-board/bun": "9.15.1",
+    "@bull-board/ui": "9.15.1",
     "@dunx/core": "workspace:*",
     "@dunx/http": "workspace:*",
-    "bullmq": "6.7.10"
+    "bullmq": "6.9.8"
   },
   "peerDependencies": {
     "@bull-board/api": "^8.6.0 || ^9.0.0",

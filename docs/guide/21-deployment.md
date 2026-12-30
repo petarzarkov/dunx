@@ -175,7 +175,7 @@ of the browser-facing headers, and `csrf` with `trustProxy` if the proxy rewrite
 ## Container image
 
 ```dockerfile
-FROM oven/bun:1.4.4-alpine
+FROM oven/bun:1.5.0-alpine
 WORKDIR /app
 
 # Dependencies first, so a source change does not reinstall them.
@@ -190,8 +190,8 @@ CMD ["bun", "src/main.ts"]
 
 Three details worth getting right:
 
-- **Pin the patch, not `1.4-alpine`.** 1.4.2 fixes a crash on musl that
-  `Array.prototype.splice`, `shift` or a shrinking `length` on an array of objects
+- **Pin the patch, not `1.5-alpine`.** A patch can matter: 1.4.2 fixed a crash on
+  musl that `Array.prototype.splice`, `shift` or a shrinking `length` on an array of objects
   could hit while the collector was marking.
 - **`--frozen-lockfile`**, so a deploy can never silently resolve a different
   version than the one that was tested.

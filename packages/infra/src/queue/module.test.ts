@@ -280,7 +280,7 @@ describe('QueueModule.forRootAsync', () => {
   });
 
   it('fails boot when the loader rejects', async () => {
-    expect(
+    await expect(
       AppFactory.create(
         QueueModule.forRootAsync(() => {
           throw new Error('no config');
