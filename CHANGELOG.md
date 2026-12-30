@@ -4,6 +4,36 @@ Every release, newest first. Written by `bun run version` from the commits in th
 release range. Every @dunx package shares one version and ships together, so a
 release covers all of them.
 
+## 3.10.9 - 2026-12-30
+
+Caches degrade on Redis timeouts and dropped TLS, nodemailer 11, Bun 1.5.0
+
+A cache with degrade: true answers a miss when Redis accepts a connection and never
+replies, when a command hits the idle timeout, and when a rediss:// server drops the
+TLS handshake. It threw for all three before. A rejected certificate still throws.
+@dunx/infra accepts nodemailer 11 alongside 10. Bun 1.5.0 is tested, and every
+dependency is at its latest.
+
+### Fixes
+
+- **redis**: a dropped TLS handshake counts as a connection error ([`bea45c0`](https://github.com/petarzarkov/dunx/commit/bea45c0669b1043c15f176416e4e5d6bb8d5548c))
+- **build**: let a commit touch a file bun lint ignores ([`1359f42`](https://github.com/petarzarkov/dunx/commit/1359f42e56fd88374e7464ba3e0204d319e84f57))
+- **redis**: treat a connection or idle timeout as a connection error ([`29329de`](https://github.com/petarzarkov/dunx/commit/29329deb08b0f553af45702f81f28c49dc85ab47))
+
+### Documentation
+
+- give one error bound for the histogram's min and max ([`8be3c06`](https://github.com/petarzarkov/dunx/commit/8be3c06bee8d21975dc92c53f560bed0683678f6))
+
+### Other changes
+
+- configure bun fmt in bunfig.toml ([`b4abd07`](https://github.com/petarzarkov/dunx/commit/b4abd07c1476ec16017bd2342b81bf7b4ff0e73a))
+- **build**: check every staged bun lint command, and that there is one ([`7016f2e`](https://github.com/petarzarkov/dunx/commit/7016f2eb5f0c89637bfc3d4efaf8d42f6a780a12))
+- name the promised lint rules, and match a rollback message exactly ([`8e58d7a`](https://github.com/petarzarkov/dunx/commit/8e58d7a5a02c62e22ae51cb30c435c2d0377c56c))
+- configure bun lint in bunfig.toml ([`3c205aa`](https://github.com/petarzarkov/dunx/commit/3c205aab1498c18a87b373b5b40f42f69f3df4a1))
+- **examples**: trim the compiled binary ([`20e33a4`](https://github.com/petarzarkov/dunx/commit/20e33a42018c8bd999978dd449cbd63b16cf41bc))
+- bun lint in place of oxlint ([`1a7d7cf`](https://github.com/petarzarkov/dunx/commit/1a7d7cf5c5e617cf323e795559bbb66812e3c71e))
+- **deps**: Bun 1.5.0 and every dependency at its latest ([`65e4961`](https://github.com/petarzarkov/dunx/commit/65e496135d1b513642de62944f5b687215d7be41))
+
 ## 3.10.8 - 2026-12-15
 
 Startup banner, cache batch operations, ttl and tags
