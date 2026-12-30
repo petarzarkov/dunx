@@ -151,7 +151,7 @@ Bun's side. Measured on 1.4.0: `record()` **11.1 ns**, `percentile(99)` **3.9 us
 | `toJSON`                   | absent under Bun                                                                 |
 
 From 1.5.0 `min` and `max` are the edges of their HDR bucket, the same values Node
-22 returns: exact up to 2047, and at most 0.078% out above it. `record(3000)` reads
+22 returns: exact up to 2047, and less than 0.1% out above it. `record(3000)` reads
 back `max` 3001, where 1.4.5 answered 3000 with a `p99` of 3001 above it.
 
 Serialising the `percentiles` Map is silent data loss; extracting a value and
