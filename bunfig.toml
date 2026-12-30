@@ -50,6 +50,12 @@ correctness = "error"
 "dunx/no-brand-prefix" = "error"
 "dunx/no-enum" = "error"
 max-lines = ["error", { max = 500 }]
+# On by default in Bun, and named so that a change to its defaults cannot drop them.
+"@typescript-eslint/no-explicit-any" = "error"
+no-var = "error"
+prefer-const = "error"
+prefer-rest-params = "error"
+prefer-spread = "error"
 no-empty-function = "error"
 # Bun's defaults for these let more through.
 no-constant-binary-expression = ["error", { allowLiteralToggle = false }]

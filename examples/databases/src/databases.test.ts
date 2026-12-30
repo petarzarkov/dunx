@@ -41,7 +41,7 @@ describe('sqlite, asynchronous mode', () => {
     // committed before this callback's first await resumed.
     await expect(
       widgets.addPairAtomically('ghost', 'phantom', true),
-    ).rejects.toThrow('rolling back on purpose');
+    ).rejects.toThrow(new Error('rolling back on purpose'));
     expect(await widgets.list()).toHaveLength(2);
 
     await app.shutdown();
@@ -79,7 +79,7 @@ describe.skipIf(noPostgres)('postgres over Bun.SQL', () => {
 
     await expect(
       widgets.addPairAtomically('ghost', 'phantom', true),
-    ).rejects.toThrow('rolling back on purpose');
+    ).rejects.toThrow(new Error('rolling back on purpose'));
     expect(await widgets.list()).toHaveLength(2);
 
     await app.shutdown();
@@ -115,7 +115,7 @@ describe.skipIf(noMysql)(
 
       await expect(
         widgets.addPairAtomically('ghost', 'phantom', true),
-      ).rejects.toThrow('rolling back on purpose');
+      ).rejects.toThrow(new Error('rolling back on purpose'));
       expect(await widgets.list()).toHaveLength(2);
 
       await app.shutdown();
